@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import { Avatar, Badge, CopyButton, Skeletons, dayLabel, timeAgo } from "@/components/ui";
 import { base58Decode, shortAddress } from "@/lib/base58";
 import { PROGRAM_ID, RPC_URL } from "@/lib/config";
 import {
@@ -19,12 +20,7 @@ import {
   decodeTag,
 } from "@/lib/decode";
 import { accountDiscriminatorBase58 } from "@/lib/discriminator";
-import {
-  type MemcmpFilter,
-  b64ToBytes,
-  getAccountInfo,
-  getProgramAccounts,
-} from "@/lib/rpc";
+import { type MemcmpFilter, b64ToBytes, getAccountInfo, getProgramAccounts } from "@/lib/rpc";
 import { bytesEqual, historyRootChain, isZero, shortHex, toHex } from "@/lib/verify";
 
 interface Loaded {
@@ -36,28 +32,14 @@ interface Loaded {
   historyOk: boolean | null;
 }
 
-function Badge({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        padding: "0.1rem 0.5rem",
-        borderRadius: "999px",
-        fontSize: "0.8rem",
-        background: ok ? "#123a24" : "#3a1717",
-        color: ok ? "#5ee08a" : "#ff7a7a",
-      }}
-    >
-      {label}
-    </span>
-  );
-}
+type Tab = "commits" | "branches" | "tags" | "provenance";
 
 export default function RepoPage() {
   const params = useParams<{ pda: string }>();
   const pda = params?.pda;
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("commits");
 
   useEffect(() => {
     if (!pda) return;
@@ -65,7 +47,7 @@ export default function RepoPage() {
       try {
         const info = await getAccountInfo(RPC_URL, pda);
         if (!info) {
-          setError("repository account not found");
+          setError("Repository account not found on this cluster.");
           return;
         }
         const repo = decodeRepo(pda, b64ToBytes(info.data[0]));
@@ -91,9 +73,7 @@ export default function RepoPage() {
           ]),
         ]);
 
-        const branches = branchAccts.map((a) =>
-          decodeBranch(a.pubkey, b64ToBytes(a.account.data[0])),
-        );
+        const branches = branchAccts.map((a) => decodeBranch(a.pubkey, b64ToBytes(a.account.data[0])));
         const commits = commitAccts
           .map((a) => decodeCommit(a.pubkey, b64ToBytes(a.account.data[0])))
           .sort((a, b) => a.seq - b.seq);
@@ -110,7 +90,6 @@ export default function RepoPage() {
           );
           historyOk = bytesEqual(root, repo.historyRoot);
         }
-
         setData({ repo, branches, commits, tags, provenance, historyOk });
       } catch (err) {
         setError(String(err));
@@ -118,120 +97,212 @@ export default function RepoPage() {
     })();
   }, [pda]);
 
-  if (error) return <p style={{ color: "#ff6b6b" }}>Error: {error}</p>;
-  if (!data) return <p style={{ color: "#8b98a9" }}>Loading repository…</p>;
+  const grouped = useMemo(() => {
+    const groups: { day: string; items: CommitAccount[] }[] = [];
+    for (const c of [...(data?.commits ?? [])].reverse()) {
+      const day = dayLabel(c.authoredAt);
+      const last = groups[groups.length - 1];
+      if (last && last.day === day) last.items.push(c);
+      else groups.push({ day, items: [c] });
+    }
+    return groups;
+  }, [data]);
+
+  if (error)
+    return (
+      <div className="verify bad">
+        <span className="ico">⚠</span>
+        <div>
+          <strong>{error}</strong>
+          <div>
+            <Link href="/">← Back to repositories</Link>
+          </div>
+        </div>
+      </div>
+    );
+  if (!data) return <Skeletons />;
 
   const { repo, branches, commits, tags, provenance, historyOk } = data;
+  const tagsByCommit = new Map<string, string[]>();
+  for (const t of tags) {
+    const k = toHex(t.targetCommit);
+    tagsByCommit.set(k, [...(tagsByCommit.get(k) ?? []), t.name]);
+  }
 
   return (
-    <div>
-      <p>
-        <Link href="/" style={{ color: "#7ab7ff" }}>
-          ← all repositories
-        </Link>
-      </p>
-      <h2 style={{ marginBottom: "0.2rem" }}>{repo.name}</h2>
-      <p style={{ color: "#8b98a9", marginTop: 0 }} title={repo.owner}>
-        owner {shortAddress(repo.owner)} · default branch {repo.defaultBranch} ·{" "}
-        {repo.commitCount} commits
-      </p>
+    <>
+      <div className="page-title">
+        <Avatar address={repo.owner} size={24} />
+        <Link href="/" title={repo.owner}>{shortAddress(repo.owner)}</Link>
+        <span className="sep">/</span>
+        <Link href={`/repo/${repo.address}`}>{repo.name}</Link>
+        <Badge>Public</Badge>
+      </div>
 
-      <h3>
-        Anchored history{" "}
-        {historyOk === null ? (
-          <span style={{ color: "#8b98a9", fontSize: "0.85rem" }}>
-            (incomplete commit set)
-          </span>
-        ) : (
-          <Badge ok={historyOk} label={historyOk ? "history_root ✓" : "history_root ✗"} />
-        )}
-      </h3>
-      <p style={{ color: "#8b98a9", fontFamily: "monospace", fontSize: "0.8rem" }}>
-        {toHex(repo.historyRoot)}
-      </p>
-
-      <h3>Branches</h3>
-      <ul>
-        {branches.map((branch) => (
-          <li key={branch.address}>
-            <strong>{branch.name}</strong> · head_seq {branch.headSeq} ·{" "}
-            {isZero(branch.headCommit) ? (
-              <em>empty</em>
-            ) : (
-              <code>{shortHex(branch.headCommit)}</code>
-            )}
-          </li>
+      <nav className="tabs">
+        {([
+          ["commits", "Commits", commits.length],
+          ["branches", "Branches", branches.length],
+          ["tags", "Tags", tags.length],
+          ["provenance", "Provenance", provenance.length],
+        ] as [Tab, string, number][]).map(([id, label, n]) => (
+          <button key={id} className={`tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>
+            {label} <span className="counter">{n}</span>
+          </button>
         ))}
-        {branches.length === 0 && <li style={{ color: "#8b98a9" }}>none</li>}
-      </ul>
+      </nav>
 
-      <h3>Commits</h3>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr style={{ textAlign: "left", color: "#8b98a9" }}>
-            <th style={{ padding: "0.3rem 0.6rem" }}>seq</th>
-            <th style={{ padding: "0.3rem 0.6rem" }}>commit</th>
-            <th style={{ padding: "0.3rem 0.6rem" }}>author</th>
-            <th style={{ padding: "0.3rem 0.6rem" }}>parents</th>
-            <th style={{ padding: "0.3rem 0.6rem" }}>attested</th>
-          </tr>
-        </thead>
-        <tbody>
-          {commits.map((commit) => (
-            <tr key={commit.address} style={{ borderTop: "1px solid #1c2431" }}>
-              <td style={{ padding: "0.3rem 0.6rem" }}>{commit.seq}</td>
-              <td style={{ padding: "0.3rem 0.6rem" }} title={toHex(commit.commitOid)}>
-                <code>{shortHex(commit.commitOid)}</code>
-              </td>
-              <td style={{ padding: "0.3rem 0.6rem" }} title={commit.author}>
-                {shortAddress(commit.author)}
-              </td>
-              <td style={{ padding: "0.3rem 0.6rem" }}>{commit.parentCount}</td>
-              <td style={{ padding: "0.3rem 0.6rem" }}>
-                {isZero(commit.attestationHash) ? (
-                  <Badge ok={false} label="unsigned" />
-                ) : (
-                  <Badge ok label="signed ✓" />
-                )}
-              </td>
-            </tr>
-          ))}
-          {commits.length === 0 && (
-            <tr>
-              <td colSpan={5} style={{ padding: "0.3rem 0.6rem", color: "#8b98a9" }}>
-                no commits
-              </td>
-            </tr>
+      <div className="layout">
+        <main>
+          {historyOk === true && (
+            <div className="verify ok">
+              <span className="ico">✓</span>
+              <div>
+                <strong>History verified</strong>
+                <div className="muted">
+                  The history root was recomputed in your browser from {commits.length} commit
+                  {commits.length === 1 ? "" : "s"} and matches the onchain value.
+                </div>
+                <div className="root mono">{toHex(repo.historyRoot)}</div>
+              </div>
+            </div>
           )}
-        </tbody>
-      </table>
+          {historyOk === false && (
+            <div className="verify bad">
+              <span className="ico">✗</span>
+              <div>
+                <strong>History mismatch</strong>
+                <div className="muted">
+                  The recomputed history root does not match the onchain value. Do not trust this
+                  RPC response.
+                </div>
+              </div>
+            </div>
+          )}
+          {historyOk === null && (
+            <div className="verify warn">
+              <span className="ico">!</span>
+              <div>
+                <strong>Verification incomplete</strong>
+                <div className="muted">
+                  Found {commits.length} of {repo.commitCount} commits; the RPC may be truncating results.
+                </div>
+              </div>
+            </div>
+          )}
 
-      <h3>Tags</h3>
-      <ul>
-        {tags.map((tag) => (
-          <li key={tag.address}>
-            <strong>{tag.name}</strong> → <code>{shortHex(tag.targetCommit)}</code>{" "}
-            {tag.signed === 1 ? <Badge ok label="signed" /> : <Badge ok={false} label="unsigned" />}
-          </li>
-        ))}
-        {tags.length === 0 && <li style={{ color: "#8b98a9" }}>none</li>}
-      </ul>
-
-      <h3>Program provenance</h3>
-      <ul>
-        {provenance.map((claim) => (
-          <li key={claim.address}>
-            program <code>{shortAddress(claim.programId)}</code> → commit{" "}
-            <code>{shortHex(claim.commitOid)}</code>{" "}
-            {claim.verified === 1 ? (
-              <Badge ok label="verified" />
+          {tab === "commits" &&
+            (grouped.length === 0 ? (
+              <div className="box"><div className="empty"><h3>No commits yet</h3>Push with <code>forge push</code>.</div></div>
             ) : (
-              <Badge ok={false} label="claim" />
-            )}
-          </li>
-        ))}
-        {provenance.length === 0 && <li style={{ color: "#8b98a9" }}>none</li>}
-      </ul>
-    </div>
+              grouped.map((g) => (
+                <div key={g.day}>
+                  <div className="date-header">Commits on {g.day}</div>
+                  <div className="box">
+                    {g.items.map((c) => {
+                      const hex = toHex(c.commitOid);
+                      return (
+                        <div className="commit" key={c.address}>
+                          <div className="main">
+                            <div className="title">
+                              Commit #{c.seq}{" "}
+                              {(tagsByCommit.get(hex) ?? []).map((t) => (
+                                <Badge key={t} kind="warn">🏷 {t}</Badge>
+                              ))}
+                            </div>
+                            <div className="meta">
+                              <Avatar address={c.author} size={16} />
+                              <strong title={c.author}>{shortAddress(c.author)}</strong>
+                              committed {timeAgo(c.authoredAt)} · {c.parentCount} parent
+                              {c.parentCount === 1 ? "" : "s"}
+                            </div>
+                          </div>
+                          {isZero(c.attestationHash) ? (
+                            <Badge>Unsigned</Badge>
+                          ) : (
+                            <Badge kind="ok">Verified</Badge>
+                          )}
+                          <CopyButton text={hex} label={shortHex(c.commitOid, 4)} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))
+            ))}
+
+          {tab === "branches" && (
+            <div className="box">
+              <div className="box-header">Branches</div>
+              {branches.length === 0 && <div className="empty">No branches</div>}
+              {branches.map((b) => (
+                <div className="commit" key={b.address}>
+                  <div className="main">
+                    <div className="title">
+                      ⎇ {b.name}{" "}
+                      {b.name === repo.defaultBranch && <Badge>default</Badge>}
+                    </div>
+                    <div className="meta">head seq {b.headSeq} · authority {shortAddress(b.authority)}</div>
+                  </div>
+                  {isZero(b.headCommit) ? (
+                    <Badge>empty</Badge>
+                  ) : (
+                    <CopyButton text={toHex(b.headCommit)} label={shortHex(b.headCommit, 4)} />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "tags" && (
+            <div className="box">
+              <div className="box-header">Tags</div>
+              {tags.length === 0 && <div className="empty">No tags</div>}
+              {tags.map((t) => (
+                <div className="commit" key={t.address}>
+                  <div className="main">
+                    <div className="title">🏷 {t.name}</div>
+                    <div className="meta">tagger {shortAddress(t.tagger)}</div>
+                  </div>
+                  <Badge kind={t.signed === 1 ? "ok" : "neutral"}>{t.signed === 1 ? "Verified" : "Unsigned"}</Badge>
+                  <CopyButton text={toHex(t.targetCommit)} label={shortHex(t.targetCommit, 4)} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "provenance" && (
+            <div className="box">
+              <div className="box-header">Program source provenance</div>
+              {provenance.length === 0 && <div className="empty">No provenance claims</div>}
+              {provenance.map((p) => (
+                <div className="commit" key={p.address}>
+                  <div className="main">
+                    <div className="title mono">{p.programId}</div>
+                    <div className="meta">
+                      built from commit <code>{shortHex(p.commitOid)}</code> · attested by {shortAddress(p.attester)}
+                    </div>
+                  </div>
+                  <Badge kind={p.verified === 1 ? "ok" : "warn"}>{p.verified === 1 ? "Verified" : "Claim"}</Badge>
+                </div>
+              ))}
+            </div>
+          )}
+        </main>
+
+        <aside className="sidebar">
+          <h3>About</h3>
+          <div className="side-item">⎇ <span>Default branch <strong>{repo.defaultBranch}</strong></span></div>
+          <div className="side-item">● <span><strong>{repo.commitCount}</strong> commits</span></div>
+          <div className="side-item">⑂ <span><strong>{branches.length}</strong> branches · <strong>{tags.length}</strong> tags</span></div>
+          <h3 style={{ marginTop: 24 }}>Onchain</h3>
+          <dl className="muted" style={{ margin: 0 }}>
+            <div className="side-item"><span>Repository<br /><code>{repo.address}</code></span></div>
+            <div className="side-item"><span>Owner<br /><code>{repo.owner}</code></span></div>
+            <div className="side-item"><span>Program<br /><code>{PROGRAM_ID}</code></span></div>
+          </dl>
+        </aside>
+      </div>
+    </>
   );
 }

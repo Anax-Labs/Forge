@@ -1,61 +1,114 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import { Avatar, Badge, Skeletons } from "@/components/ui";
 import { shortAddress } from "@/lib/base58";
 import { PROGRAM_ID, RPC_URL } from "@/lib/config";
 import { decodeRepo, type RepoAccount } from "@/lib/decode";
+import { accountDiscriminatorBase58 } from "@/lib/discriminator";
 import { b64ToBytes, getProgramAccounts } from "@/lib/rpc";
 
 export default function HomePage() {
   const [repos, setRepos] = useState<RepoAccount[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    getProgramAccounts(RPC_URL, PROGRAM_ID)
+    accountDiscriminatorBase58("RepositoryAccount")
+      .then((disc) =>
+        getProgramAccounts(RPC_URL, PROGRAM_ID, [{ memcmp: { offset: 0, bytes: disc } }]),
+      )
       .then((accounts) =>
         setRepos(
-          accounts.map((account) =>
-            decodeRepo(account.pubkey, b64ToBytes(account.account.data[0])),
-          ),
+          accounts
+            .map((a) => {
+              try {
+                return decodeRepo(a.pubkey, b64ToBytes(a.account.data[0]));
+              } catch {
+                return null;
+              }
+            })
+            .filter((r): r is RepoAccount => r !== null && r.name.length > 0),
         ),
       )
       .catch((err) => setError(String(err)));
   }, []);
 
-  if (error) return <p style={{ color: "#ff6b6b" }}>RPC error: {error}</p>;
-  if (!repos) return <p style={{ color: "#8b98a9" }}>Loading repositories…</p>;
-  if (repos.length === 0) {
-    return <p style={{ color: "#8b98a9" }}>No repositories found on {PROGRAM_ID}.</p>;
-  }
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (repos ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q))
+      .sort((a, b) => b.commitCount - a.commitCount);
+  }, [repos, query]);
 
   return (
-    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-      <thead>
-        <tr style={{ textAlign: "left", color: "#8b98a9" }}>
-          <th style={{ padding: "0.4rem 0.6rem" }}>Repository</th>
-          <th style={{ padding: "0.4rem 0.6rem" }}>Owner</th>
-          <th style={{ padding: "0.4rem 0.6rem" }}>Default branch</th>
-          <th style={{ padding: "0.4rem 0.6rem" }}>Commits</th>
-        </tr>
-      </thead>
-      <tbody>
-        {repos.map((repo) => (
-          <tr key={repo.address} style={{ borderTop: "1px solid #1c2431" }}>
-            <td style={{ padding: "0.4rem 0.6rem" }}>
-              <Link href={`/repo/${repo.address}`} style={{ color: "#7ab7ff" }}>
-                {repo.name}
-              </Link>
-            </td>
-            <td style={{ padding: "0.4rem 0.6rem" }} title={repo.owner}>
-              {shortAddress(repo.owner)}
-            </td>
-            <td style={{ padding: "0.4rem 0.6rem" }}>{repo.defaultBranch}</td>
-            <td style={{ padding: "0.4rem 0.6rem" }}>{repo.commitCount}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <section className="hero">
+        <h1>Version control, anchored on Solana.</h1>
+        <p>
+          Every commit, branch, and signature is verifiable onchain. Browse repositories and check
+          their history yourself — nothing here is taken on trust.
+        </p>
+      </section>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        <input
+          className="input"
+          placeholder="Find a repository or owner…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      {error && (
+        <div className="verify bad">
+          <span className="ico">⚠</span>
+          <div>
+            <strong>Couldn&apos;t reach the RPC.</strong>
+            <div className="muted">{error}</div>
+          </div>
+        </div>
+      )}
+      {!repos && !error && <Skeletons />}
+      {repos && (
+        <div className="box">
+          <div className="box-header">
+            {filtered.length} {filtered.length === 1 ? "repository" : "repositories"}
+          </div>
+          {filtered.length === 0 && (
+            <div className="empty">
+              <h3>No repositories found</h3>
+              <div className="mono">{PROGRAM_ID}</div>
+            </div>
+          )}
+          <div style={{ padding: "0 16px" }}>
+            {filtered.map((repo) => (
+              <div className="repo-card" key={repo.address}>
+                <div style={{ minWidth: 0 }}>
+                  <h3>
+                    <Link href={`/repo/${repo.address}`}>
+                      <span className="muted" style={{ fontWeight: 400 }}>
+                        {shortAddress(repo.owner)} /{" "}
+                      </span>
+                      {repo.name}
+                    </Link>{" "}
+                    <Badge>Public</Badge>
+                  </h3>
+                  <div className="stats">
+                    <span>⎇ {repo.defaultBranch}</span>
+                    <span>● {repo.commitCount} {repo.commitCount === 1 ? "commit" : "commits"}</span>
+                    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                      <Avatar address={repo.owner} size={16} /> {shortAddress(repo.owner)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
