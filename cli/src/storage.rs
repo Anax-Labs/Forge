@@ -15,7 +15,7 @@ use forge_storage::http::ReqwestTransport;
 use forge_storage::ipfs::IpfsClient;
 use forge_storage::multi::MultiPin;
 use forge_storage::object::GitObject;
-use forge_storage::{fetch_object, storage_index_path, StorageIndex};
+use forge_storage::{fetch_object, StorageIndex};
 
 pub use forge_storage::report_for_forge_dir;
 
@@ -59,11 +59,7 @@ pub fn open_pins(repo: &Path) -> Result<PinSet> {
     std::fs::create_dir_all(&root)?;
     let sidecar_root = root.join("attestations");
     std::fs::create_dir_all(&sidecar_root)?;
-    let index_path = if root.ends_with(".forge") {
-        storage_index_path(repo)
-    } else {
-        root.join("storage-index")
-    };
+    let index_path = root.join("storage-index");
     let index = if index_path.exists() {
         StorageIndex::load(&index_path)?
     } else {
@@ -152,6 +148,17 @@ impl ObjectSource for PinSource<'_> {
     }
 }
 
+/// Copies `from` to `to` unless both are the same file.
+///
+/// Without `FORGE_STORAGE` the storage root is the repository's own `.forge`, and
+/// `fs::copy` truncates a file that is copied onto itself.
+fn copy_distinct(from: &Path, to: &Path) -> std::io::Result<()> {
+    if to.exists() && from.canonicalize()? == to.canonicalize()? {
+        return Ok(());
+    }
+    std::fs::copy(from, to).map(|_| ())
+}
+
 /// Copy attestation sidecars into the shared storage root so clone can load them.
 pub fn publish_sidecars(repo: &Path, pins: &PinSet, oid: &Oid) -> Result<()> {
     let hex = oid.to_hex();
@@ -159,7 +166,7 @@ pub fn publish_sidecars(repo: &Path, pins: &PinSet, oid: &Oid) -> Result<()> {
     for ext in ["cbor", "sig"] {
         let from = src.join(format!("{hex}.{ext}"));
         if from.exists() {
-            std::fs::copy(&from, pins.sidecar_root.join(format!("{hex}.{ext}")))
+            copy_distinct(&from, &pins.sidecar_root.join(format!("{hex}.{ext}")))
                 .with_context(|| format!("publish sidecar {}", from.display()))?;
         }
     }
@@ -174,8 +181,53 @@ pub fn import_sidecars(repo: &Path, pins: &PinSet, oid: &Oid) -> Result<()> {
     for ext in ["cbor", "sig"] {
         let from = pins.sidecar_root.join(format!("{hex}.{ext}"));
         if from.exists() {
-            std::fs::copy(&from, dest.join(format!("{hex}.{ext}")))?;
+            copy_distinct(&from, &dest.join(format!("{hex}.{ext}")))?;
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use forge_object::hash::HashAlgorithm;
+
+    fn sample_oid() -> Oid {
+        Oid::new(
+            HashAlgorithm::Sha256,
+            HashAlgorithm::Sha256.digest(b"sample"),
+        )
+        .unwrap()
+    }
+
+    /// With default storage the sidecar source and destination are the same file.
+    #[test]
+    fn default_storage_preserves_sidecars() {
+        let repo = tempfile::tempdir().unwrap();
+        let oid = sample_oid();
+        let dir = crate::config::attestations_dir(repo.path());
+        std::fs::create_dir_all(&dir).unwrap();
+        for ext in ["cbor", "sig"] {
+            std::fs::write(dir.join(format!("{}.{ext}", oid.to_hex())), ext).unwrap();
+        }
+        let pins = open_pins(repo.path()).unwrap();
+        publish_sidecars(repo.path(), &pins, &oid).unwrap();
+        import_sidecars(repo.path(), &pins, &oid).unwrap();
+        for ext in ["cbor", "sig"] {
+            let path = dir.join(format!("{}.{ext}", oid.to_hex()));
+            assert_eq!(std::fs::read(path).unwrap(), ext.as_bytes());
+        }
+    }
+
+    /// A shared root named `.forge` must still use its own index.
+    #[test]
+    fn shared_root_named_dot_forge_uses_shared_index() {
+        let origin = tempfile::tempdir().unwrap();
+        let clone = tempfile::tempdir().unwrap();
+        let shared = origin.path().join(".forge");
+        set_test_storage(Some(shared.clone()));
+        let pins = open_pins(clone.path());
+        set_test_storage(None);
+        assert_eq!(pins.unwrap().index_path, shared.join("storage-index"));
+    }
 }

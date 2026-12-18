@@ -4,6 +4,7 @@
 //! overrides `.forge/config.wallet`. `forge init` writes `.forge/id.json`.
 
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -35,7 +36,21 @@ pub fn save_keypair(path: &Path, keypair: &Keypair) -> Result<()> {
         fs::create_dir_all(parent)?;
     }
     let json = serde_json::to_vec(&keypair.to_bytes().as_ref())?;
-    fs::write(path, json)?;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(path)?;
+    // `mode` only applies to new files; tighten an existing one before writing.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
+    file.write_all(&json)?;
     Ok(())
 }
 

@@ -12,8 +12,34 @@ keypair contents, or private RPC keys here.
 | Devnet program | **Live** since 2026-12-18 (slot 534352255) |
 | Upgrade authority | `4FbMC8x7rfd8ddapbvTpLJ7x48qbHawgDj2xUJdvFXY7` |
 | ProgramData | `spZkP6Ms4BcKHSarbcuAN4MsQiVCeKJf1xCtAw8D9gy` |
-| Explorer | Live on Vercel, root directory `web`, default env values |
+| Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Anchor CLI 1.1.2, Rust 1.89.0 |
+
+## 2026-12-18: First end-to-end test on devnet
+
+- Pushed a two-commit repository, `forge-demo`
+  (`2W4jHnsUPVBLnegbzyLfc8TYQbv2sZp968y6qqat8mYq`). The explorer's own code read it
+  from devnet and its `history_root` verified.
+- Cloning it failed, which exposed CLI bugs. The contract was not at fault. The
+  tests missed the first two because they always use a separate storage root.
+  - `push` with default storage copied each attestation file onto itself and
+    truncated it to 0 bytes. Fixed in `cli/src/storage.rs`.
+  - `clone` ignored the shared `storage-index` when `FORGE_STORAGE` pointed at a
+    directory named `.forge`. Fixed in `cli/src/storage.rs`.
+  - Wallet files were created world-readable; now mode 600 (`cli/src/wallet.rs`).
+- `forge-demo` permanently lacks its attestation files: each contains a random
+  nonce stored nowhere else. Its onchain records are intact.
+- **Retest passed.** `hello-forge` (`8G9Rnh77KJkHkirQNKaaQXhtymCmkqqwtpCmX4rxbuD9`)
+  was pushed, cloned and verified on devnet with the fixed CLI; the clone's files
+  were identical. Regression tests for both storage bugs fail on the old code.
+  The full CLI suite (17 tests, none skipped) passes against the v3 artifact.
+- Creating a repository with two commits cost about 0.0039 SOL on devnet.
+- **Explorer source.** The Vercel site (<https://forge-web-wheat-beta.vercel.app>)
+  builds from a separate copy, `arynothic/forge-web`, not from this repo, so
+  pushing here did not update it. The copy was synced by hand and the live site now
+  shows both demo repositories.
+- **Backup** additions: the demo wallet and an archive of `hello-forge`, including
+  its storage and attestations.
 
 ## 2026-12-18: Deployed to devnet
 
@@ -60,7 +86,11 @@ keypair contents, or private RPC keys here.
       ([`benchmark.md`](benchmark.md)).
 - [ ] Copy the keypair backup to encrypted storage off the deploy machine.
 - [ ] Generate and publish the IDL (`anchor build` has not been run here).
-- [ ] Redeploy the explorer so it picks up the new program ID.
+- [x] Redeploy the explorer so it picks up the new program ID.
+- [ ] Connect Vercel to `Anax-Labs/Forge` with root directory `web`, then retire
+      `arynothic/forge-web`. Until then, web changes must be copied there.
+- [ ] Configure IPFS pins. Demo contents exist only on the deploy machine, so
+      nobody else can clone them.
 - [ ] Move the repo to LiteSVM 0.18.4 and a newer Rust so its tests can run the
       v3 build; update the Solana version in CI to match.
 - [ ] Make the LiteSVM tests fail, not skip, when the `.so` is missing in CI.
