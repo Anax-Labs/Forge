@@ -15,6 +15,16 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Anchor CLI 1.1.2, Rust 1.89.0 |
 
+## 2026-12-18: New-user fixes in the CLI
+
+- `forge add .` was rejected as escaping the repository; it now works, and paths
+  are relative to the current directory, as in Git.
+- `forge add` never stages `.forge/`. Clones had no `.gitignore`, so staging
+  everything there would have included the wallet key.
+- `forge init --name <name>` sets the onchain name and rejects names the program
+  would refuse.
+- The CLI suite (20 tests, none skipped) passes against the v3 artifact.
+
 ## 2026-12-18: First end-to-end test on devnet
 
 - Pushed a two-commit repository, `forge-demo`
@@ -89,8 +99,7 @@ keypair contents, or private RPC keys here.
 - [x] Redeploy the explorer so it picks up the new program ID.
 - [ ] Connect Vercel to `Anax-Labs/Forge` with root directory `web`, then retire
       `arynothic/forge-web`. Until then, web changes must be copied there.
-- [ ] Fix `forge add .`, which is rejected as escaping the repository although the
-      demo and deploy docs use it. Add a way to set the name in `forge init`.
+- [x] Fix `forge add .` and add `forge init --name`.
 - [ ] Configure IPFS pins. Demo contents exist only on the deploy machine, so
       nobody else can clone them.
 - [ ] Move the repo to LiteSVM 0.18.4 and a newer Rust so its tests can run the

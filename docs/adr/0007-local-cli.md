@@ -35,7 +35,10 @@ This keeps `git rev-parse HEAD` byte-identical to the Forge commit oid
 
 1. `FORGE_WALLET` (Solana CLI JSON keypair) if set.
 2. Else `.forge/config.wallet`, default `.forge/id.json` created on init.
-3. `.forge/id.json` is appended to the repo `.gitignore`.
+3. `.forge/` is appended to the repo `.gitignore` on init (until 2026-12-18 only
+   `.forge/id.json` was). `forge add` also lists it in `.git/info/exclude` and
+   unstages it, so clones and repos whose `.gitignore` re-includes `.forge/` cannot
+   commit the wallet key.
 
 Hardware wallets are out of scope until Phase 8/10.
 

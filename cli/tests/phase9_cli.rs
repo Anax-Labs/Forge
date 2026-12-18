@@ -50,6 +50,7 @@ fn init_and_push(tmp: &Path, chain: &Chain, owner: &Keypair) -> PathBuf {
         &origin,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();

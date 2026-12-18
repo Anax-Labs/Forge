@@ -23,7 +23,7 @@ use crate::{Command, PermissionsAction, RemoteAction, VerifyStatus};
 #[allow(clippy::needless_pass_by_value)]
 pub fn dispatch(command: Command) -> Result<()> {
     match command {
-        Command::Init { dir } => init(dir),
+        Command::Init { dir, name } => init(dir, name),
         Command::Add { paths } => add(paths),
         Command::Commit { message } => commit(&message),
         Command::Status => status(),
@@ -45,7 +45,13 @@ pub fn dispatch(command: Command) -> Result<()> {
     }
 }
 
-fn init(dir: Option<String>) -> Result<()> {
+fn init(dir: Option<String>, name: Option<String>) -> Result<()> {
+    if let Some(name) = &name {
+        chain::pad_name(name)?;
+        if !name.bytes().all(|b| b.is_ascii_graphic()) {
+            bail!("repository name must be printable ASCII without spaces");
+        }
+    }
     let root = match dir {
         Some(d) => PathBuf::from(d),
         None => std::env::current_dir()?,
@@ -57,10 +63,13 @@ fn init(dir: Option<String>) -> Result<()> {
     if !wallet_path.exists() {
         wallet::save_keypair(&wallet_path, &Keypair::new())?;
     }
-    let config = ForgeConfig::new_local(wallet_rel, "main");
+    let mut config = ForgeConfig::new_local(wallet_rel, "main");
+    if let Some(name) = name {
+        config.name = name;
+    }
     config.save(&repo.root)?;
     config::write_empty_onchain_refs(&repo.root)?;
-    ensure_wallet_gitignored(&repo.root)?;
+    ensure_metadata_gitignored(&repo.root)?;
     println!(
         "Initialized empty Forge repository in {} (SHA-256, branch main)",
         repo.root.display()
@@ -68,9 +77,10 @@ fn init(dir: Option<String>) -> Result<()> {
     Ok(())
 }
 
-fn ensure_wallet_gitignored(root: &Path) -> Result<()> {
+/// Keeps the wallet key and other Forge metadata out of commits.
+fn ensure_metadata_gitignored(root: &Path) -> Result<()> {
     let gi = root.join(".gitignore");
-    let line = ".forge/id.json";
+    let line = ".forge/";
     if gi.exists() {
         let existing = std::fs::read_to_string(&gi)?;
         if existing.lines().any(|l| l.trim() == line) {
@@ -91,9 +101,10 @@ fn ensure_wallet_gitignored(root: &Path) -> Result<()> {
 
 #[allow(clippy::needless_pass_by_value)]
 fn add(paths: Vec<String>) -> Result<()> {
-    let repo = GitRepo::discover(&std::env::current_dir()?)?;
+    let cwd = std::env::current_dir()?;
+    let repo = GitRepo::discover(&cwd)?;
     let _ = ForgeConfig::load(&repo.root)?;
-    repo.add(&paths)?;
+    repo.add(&cwd, &paths)?;
     Ok(())
 }
 

@@ -57,6 +57,7 @@ fn push_clone_verify_matches_history_root() {
         &origin,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();
@@ -138,6 +139,7 @@ fn forged_author_cannot_push() {
         &origin,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();
@@ -220,6 +222,7 @@ fn stale_update_branch_is_rejected() {
         &origin,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();
@@ -292,6 +295,7 @@ fn corrupt_cas_blob_fails_clone() {
         &origin,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();
@@ -368,6 +372,7 @@ fn verify_without_chain_is_local() {
         dir,
         Command::Init {
             dir: Some(".".into()),
+            name: None,
         },
     )
     .unwrap();

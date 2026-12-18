@@ -67,24 +67,80 @@ impl GitRepo {
         Self::discover(dir)
     }
 
-    /// `git add -- <paths>`. Paths are checked for work-tree escape and
-    /// Forge-safe path components (§5.3).
+    /// `git add -- <paths>`, with paths relative to `cwd`. Paths are checked for
+    /// work-tree escape and Forge-safe path components (§5.3). `.forge/` holds the
+    /// wallet key and is never staged.
     ///
     /// # Errors
     /// Unsafe paths or `git add` failure.
-    pub fn add(&self, paths: &[String]) -> Result<()> {
+    pub fn add(&self, cwd: &Path, paths: &[String]) -> Result<()> {
         if paths.is_empty() {
             bail!("nothing specified, nothing added");
         }
+        let prefix = cwd
+            .canonicalize()?
+            .strip_prefix(self.root.canonicalize()?)
+            .context("current directory is outside the repository")?
+            .to_str()
+            .ok_or_else(|| anyhow!("current directory is not valid UTF-8"))?
+            .to_string();
         let mut args = vec!["add".to_string(), "--".to_string()];
         for raw in paths {
-            let requested = Path::new(raw);
-            ensure_inside(&self.root, requested)?;
-            validate_repo_path(raw)?;
-            args.push(raw.clone());
+            let path = repo_relative(&prefix, raw);
+            if path != "." {
+                ensure_inside(&self.root, Path::new(&path))?;
+            }
+            validate_repo_path(&path)?;
+            if path.split('/').next() == Some(".forge") {
+                bail!("refusing to add {raw}: .forge/ is private Forge metadata");
+            }
+            args.push(path);
         }
+        self.exclude_metadata()?;
         let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        git_stdout(&self.root, &arg_refs, b"")?;
+        let added = git_stdout(&self.root, &arg_refs, b"");
+        // A tracked `.gitignore` can re-include `.forge/`, so always unstage it.
+        git_stdout(
+            &self.root,
+            &[
+                "rm",
+                "-r",
+                "-f",
+                "-q",
+                "--cached",
+                "--ignore-unmatch",
+                "--",
+                ".forge",
+            ],
+            b"",
+        )?;
+        added.map(|_| ())
+    }
+
+    /// Lists `.forge/` in `.git/info/exclude`, which also covers clones.
+    fn exclude_metadata(&self) -> Result<()> {
+        let path = git_stdout(
+            &self.root,
+            &["rev-parse", "--git-path", "info/exclude"],
+            b"",
+        )?;
+        let path = self.root.join(path);
+        let mut text = match std::fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(err) => return Err(err.into()),
+        };
+        if text.lines().any(|line| line.trim() == "/.forge/") {
+            return Ok(());
+        }
+        if !text.is_empty() && !text.ends_with('\n') {
+            text.push('\n');
+        }
+        text.push_str("/.forge/\n");
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(path, text)?;
         Ok(())
     }
 
@@ -442,6 +498,24 @@ fn build_dir(entries: &[IndexEntry], prefix: &str, algorithm: HashAlgorithm) -> 
         payload,
         children,
     })
+}
+
+/// Resolves a user path against the current directory's repository prefix.
+fn repo_relative(prefix: &str, raw: &str) -> String {
+    if raw.starts_with('/') || raw.is_empty() {
+        return raw.to_string();
+    }
+    let mut rest = raw;
+    while let Some(stripped) = rest.strip_prefix("./") {
+        rest = stripped.trim_start_matches('/');
+    }
+    let rest = rest.trim_end_matches('/');
+    match (prefix, rest) {
+        ("", "" | ".") => ".".into(),
+        (_, "" | ".") => prefix.into(),
+        ("", _) => rest.into(),
+        _ => format!("{prefix}/{rest}"),
+    }
 }
 
 /// Validates every path component with [`path::sanitize_name`].

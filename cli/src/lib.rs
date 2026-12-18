@@ -31,7 +31,12 @@ use clap::{Parser, Subcommand};
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Initialize a local Forge repository
-    Init { dir: Option<String> },
+    Init {
+        dir: Option<String>,
+        /// Onchain repository name, 1 to 32 ASCII characters, no spaces [default: forge]
+        #[arg(long)]
+        name: Option<String>,
+    },
     /// Stage paths in the local repository
     Add { paths: Vec<String> },
     /// Create a signed commit locally

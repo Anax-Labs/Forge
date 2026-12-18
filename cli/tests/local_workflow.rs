@@ -143,3 +143,81 @@ fn branch_and_checkout() {
     let status = run_ok(dir, &["status"]);
     assert!(status.contains("On branch feature"), "{status}");
 }
+
+fn staged(dir: &Path) -> Vec<String> {
+    let out = Command::new("git")
+        .args(["ls-files"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(String::from)
+        .collect()
+}
+
+#[test]
+fn add_dot_stages_everything_except_forge_metadata() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    run_ok(dir, &["init", "."]);
+    fs::create_dir_all(dir.join("src/deep")).unwrap();
+    fs::write(dir.join("README.md"), "r\n").unwrap();
+    fs::write(dir.join("src/deep/b.txt"), "b\n").unwrap();
+    run_ok(dir, &["add", "."]);
+    assert_eq!(staged(dir), [".gitignore", "README.md", "src/deep/b.txt"]);
+
+    // Clones have no .gitignore, so the exclusion must not depend on it.
+    fs::remove_file(dir.join(".gitignore")).unwrap();
+    run_ok(dir, &["add", "."]);
+    assert_eq!(staged(dir), ["README.md", "src/deep/b.txt"]);
+
+    // A hostile repository must not be able to re-include the wallet key.
+    fs::write(dir.join(".gitignore"), "!.forge/\n!.forge/**\n").unwrap();
+    run_ok(dir, &["add", "."]);
+    assert_eq!(staged(dir), [".gitignore", "README.md", "src/deep/b.txt"]);
+    assert!(dir.join(".forge/id.json").exists());
+
+    for path in [".forge", ".forge/id.json", "./.forge/id.json"] {
+        let (code, _, stderr) = run_status(dir, &["add", path]);
+        assert_ne!(code, 0, "{path}");
+        assert!(stderr.contains("private Forge metadata"), "{stderr}");
+    }
+}
+
+#[test]
+fn add_is_relative_to_the_current_directory() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    run_ok(dir, &["init", "."]);
+    let src = dir.join("src");
+    fs::create_dir_all(&src).unwrap();
+    fs::write(dir.join("top.txt"), "t\n").unwrap();
+    fs::write(src.join("a.txt"), "a\n").unwrap();
+    fs::write(src.join("b.txt"), "b\n").unwrap();
+    run_ok(&src, &["add", "./a.txt"]);
+    assert_eq!(staged(dir), ["src/a.txt"]);
+    run_ok(&src, &["add", "."]);
+    assert_eq!(staged(dir), ["src/a.txt", "src/b.txt"]);
+}
+
+#[test]
+fn init_name_is_saved_and_validated() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    run_ok(dir, &["init", "proj", "--name", "my-project"]);
+    let config = fs::read_to_string(dir.join("proj/.forge/config")).unwrap();
+    assert!(config.contains("\"name\": \"my-project\""), "{config}");
+    let ignored = fs::read_to_string(dir.join("proj/.gitignore")).unwrap();
+    assert_eq!(ignored, ".forge/\n");
+
+    let long = "x".repeat(33);
+    let (code, _, stderr) = run_status(dir, &["init", "bad", "--name", &long]);
+    assert_ne!(code, 0);
+    assert!(stderr.contains("1..=32 bytes"), "{stderr}");
+    let (code, _, stderr) = run_status(dir, &["init", "bad", "--name", "my project"]);
+    assert_ne!(code, 0);
+    assert!(stderr.contains("without spaces"), "{stderr}");
+    assert!(!dir.join("bad").exists());
+}

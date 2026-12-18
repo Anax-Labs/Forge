@@ -25,15 +25,15 @@ export FORGE_RPC=https://api.devnet.solana.com
 
 # 3. Create a project outside the Forge folder
 cd ..
-forge init my-project
+forge init my-project --name my-project
 cd my-project
 ```
 
 `forge init` creates a wallet for the project in `.forge/id.json`. It is your
 identity and owns the repository: back it up and never share it.
 
-**Name the repository before the first push.** Edit `"name"` in `.forge/config`; it
-defaults to `forge`.
+`--name` sets the repository's onchain name: up to 32 ASCII characters, no spaces.
+Without it the name is `forge`. Choose it before the first push.
 
 ```bash
 # 4. Fund the project wallet (0.1 SOL is plenty to start)
@@ -41,7 +41,7 @@ solana-keygen pubkey .forge/id.json     # paste into https://faucet.solana.com, 
 
 # 5. Commit and push
 echo "# My project" > README.md
-forge add README.md                     # name files or folders; see limits
+forge add .                             # or name files and folders
 forge commit -m "Initial commit"
 forge push
 forge verify                            # prints VERIFIED
@@ -67,6 +67,4 @@ Creating a repository with two commits cost about 0.0039 SOL on devnet.
 - **Cloning works only where the files are stored.** File contents stay on the
   author's computer until IPFS storage is configured. On that computer, use
   `FORGE_STORAGE=/path/to/my-project/.forge forge clone <address> <folder>`.
-- **`forge add .` fails** with "refusing path . which escapes the repository". List
-  files or folders instead.
 - **Commits are public and permanent on devnet** as hashes and wallet addresses.
