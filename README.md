@@ -62,7 +62,7 @@ bash tests/run.sh
 
 ## Program ID
 
-The canonical program ID is **`4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf`**,
+The canonical program ID is **`JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT`**,
 and `declare_id!`, `[programs.localnet]`, and `[programs.devnet]` all use it.
 
 The matching keypair lives at `target/deploy/forge_repository-keypair.json` and
@@ -85,6 +85,8 @@ is **git-ignored** (never commit keypairs).
 - [`docs/benchmark.md`](docs/benchmark.md) — measured CU + account-rent costs.
 - [`docs/demo.md`](docs/demo.md) — the §19.1 demo script and negative cases.
 - [`docs/deploy.md`](docs/deploy.md) — end-to-end deployment runbook.
+- [`docs/deployment-log.md`](docs/deployment-log.md) — dated record of deployment work,
+  problems, and follow-ups.
 - [`docs/protocol.md`](docs/protocol.md) — canonical byte formats (frozen in Phase 2).
 - [`docs/threat-model.md`](docs/threat-model.md) — security model checklist.
 - [`docs/adr/`](docs/adr/) — architecture decision records (events, names/seeds,

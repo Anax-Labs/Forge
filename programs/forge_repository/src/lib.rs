@@ -65,7 +65,7 @@ pub use instructions::{
     Merge, ResetBranch, TransferRepository, UpdateBranch, UpdatePermissions,
 };
 
-declare_id!("4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf");
+declare_id!("JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT");
 
 #[program]
 pub mod forge_repository {

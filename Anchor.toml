@@ -5,10 +5,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-forge_repository = "4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf"
+forge_repository = "JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT"
 
 [programs.localnet]
-forge_repository = "4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf"
+forge_repository = "JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT"
 
 [provider]
 cluster = "localnet"

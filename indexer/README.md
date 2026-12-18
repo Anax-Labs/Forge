@@ -10,7 +10,7 @@ Verification paths must not depend on it.
 
 ```bash
 FORGE_RPC=https://devnet.helius-rpc.com/?api-key=... \
-FORGE_PROGRAM_ID=4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf \
+FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT \
 bun run start          # writes .forge-index.json
 
 bun test

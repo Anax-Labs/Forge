@@ -64,7 +64,7 @@ export default function HomePage() {
 
       <section className="hero" id="how-hero">
         <div className="card hero-card">
-          <span className="badge ok">Live on Solana</span>
+          <span className="badge ok">Live on Solana devnet</span>
           <h2>Version control you can verify, not just trust.</h2>
           <p>
             Forge is Git-style source control where the history, authorship and branch state live on
@@ -79,7 +79,7 @@ export default function HomePage() {
         <div className="card" style={{ display: "grid", placeItems: "center", minHeight: 220 }}>
           <div style={{ textAlign: "center" }}>
             <SolanaLogo size={120} />
-            <p className="muted" style={{ marginTop: 16 }}>Fast, cheap finality: each commit costs a fraction of a cent.</p>
+            <p className="muted" style={{ marginTop: 16 }}>Each commit costs about 0.0022 SOL, almost all of it account rent.</p>
           </div>
         </div>
       </section>
@@ -157,7 +157,7 @@ export default function HomePage() {
 
       <div className="grid g-side" style={{ marginTop: 14 }}>
         <div className="card"><h3>Why onchain?</h3><p className="muted">A hosted Git service can edit or delete history. Here, every commit is an append-only record on a public ledger.</p></div>
-        <div className="card"><h3>Why Solana?</h3><p className="muted">Sub-second confirmation and tiny fees make it practical to anchor every single commit, not just releases.</p></div>
+        <div className="card"><h3>Why Solana?</h3><p className="muted">Sub-second confirmation and low transaction fees make it practical to anchor every single commit, not just releases.</p></div>
         <div className="card"><h3>Program provenance</h3><p className="muted">Link a deployed Solana program to the exact source commit it was built from, and verify the match.</p></div>
       </div>
     </>

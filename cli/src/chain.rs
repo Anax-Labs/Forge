@@ -17,7 +17,7 @@ use solana_signer::Signer;
 use solana_transaction::Transaction;
 
 /// Canonical program id (`declare_id!`).
-pub const PROGRAM_ID_STR: &str = "4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf";
+pub const PROGRAM_ID_STR: &str = "JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT";
 
 const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
 const ED25519_PROGRAM: &str = "Ed25519SigVerify111111111111111111111111111";

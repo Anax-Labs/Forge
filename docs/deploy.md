@@ -1,6 +1,7 @@
 # Deploying Forge
 
-End-to-end deployment runbook: onchain program → CLI → explorer.
+End-to-end deployment runbook: onchain program → CLI → explorer. For the history
+of what was done and why, see [`deployment-log.md`](deployment-log.md).
 
 ## 0. Prerequisites
 
@@ -16,13 +17,27 @@ End-to-end deployment runbook: onchain program → CLI → explorer.
 anchor build     # target/deploy/forge_repository.so + target/idl/forge_repository.json
 ```
 
+### Check the artifact before deploying
+
+The LiteSVM tests **skip and still report `ok`** if the `.so` is missing. Build
+first, then confirm nothing was skipped:
+
+```bash
+cargo test --workspace -- --nocapture 2>&1 | tee /tmp/forge-test.log
+grep -ci skipping /tmp/forge-test.log                       # must be 0
+readelf -h target/deploy/forge_repository.so | grep Flags   # SBPF version
+```
+
+Devnet rejects new SBPF v0–v2 deployments (SIMD-0500), so the artifact must be
+**v3**, the default in Solana CLI 4.3.1. LiteSVM 0.10.0 cannot load that build.
+
 ## 2. Program keypair (critical)
 
 `declare_id!`, `Anchor.toml`, and the local keypair must all be
-`4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf`. The keypair is **git-ignored**, so
+`JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT`. The keypair is **git-ignored**, so
 a fresh clone does not have it.
 
-- **If you have the `4smCAE…` keypair:** place it at
+- **If you have the `JhgsYc…` keypair:** place it at
   `target/deploy/forge_repository-keypair.json`.
 - **If you do not:** generate a new one and deliberately re-point everything.
   Do **not** run `anchor keys sync` (it silently rewrites the ID):
@@ -37,20 +52,35 @@ a fresh clone does not have it.
 
 `anchor deploy` requires the keypair to match `declare_id!`.
 
+`cargo clean` deletes `target/`, so keep a copy outside the repo (for example
+`~/.config/solana/forge/`, mode 600) and an encrypted offline backup.
+
 ## 3. Fund and deploy to devnet
 
 ```bash
 solana config set --url devnet
-solana airdrop 2          # or the web faucet if rate-limited
-anchor deploy --provider.cluster devnet
-solana program show 4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf --url devnet
+solana airdrop 2          # or https://faucet.solana.com if rate-limited
+solana balance            # program rent is ~1.1 SOL; keep some headroom
+solana program deploy target/deploy/forge_repository.so \
+  --program-id target/deploy/forge_repository-keypair.json --url devnet
+# or: anchor deploy --provider.cluster devnet
+solana program show JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT --url devnet
+```
+
+Verify that the chain holds the file you tested, then back up the `.so`, the
+program keypair and the upgrade-authority keypair outside the repo:
+
+```bash
+solana program dump <PROGRAM_ID> /tmp/onchain.so --url devnet
+cmp -n "$(stat -c %s target/deploy/forge_repository.so)" \
+  /tmp/onchain.so target/deploy/forge_repository.so && echo match
 ```
 
 ## 4. Configure the CLI
 
 ```bash
 export FORGE_RPC="https://devnet.helius-rpc.com/?api-key=..."
-export FORGE_PROGRAM_ID="4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf"
+export FORGE_PROGRAM_ID="JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT"
 
 # Storage (optional; without these the CLI uses two local CAS directories).
 export FORGE_IPFS_API="http://127.0.0.1:5001"        # Kubo HTTP API
@@ -85,7 +115,7 @@ command `bun run build`, and environment:
 
 ```
 NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=...
-NEXT_PUBLIC_FORGE_PROGRAM_ID=4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf
+NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
 ```
 
 **Self-host:**

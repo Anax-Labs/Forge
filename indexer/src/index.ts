@@ -104,7 +104,7 @@ export function cachePath(dir = process.cwd()): string {
 if (import.meta.main) {
   const rpcUrl = process.env.FORGE_RPC ?? "https://api.devnet.solana.com";
   const programId =
-    process.env.FORGE_PROGRAM_ID ?? "4smCAEoycSXSvVsyic8ircQmHmENPCHn17Fma83SYVbf";
+    process.env.FORGE_PROGRAM_ID ?? "JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT";
   const snap = await snapshot(rpcUrl, programId);
   await Bun.write(cachePath(), JSON.stringify(snap, null, 2));
   console.log(`indexed ${snap.repos.length} repositories -> ${cachePath()}`);
