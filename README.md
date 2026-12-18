@@ -84,6 +84,7 @@ is **git-ignored** (never commit keypairs).
   program map, push data flow, and Mermaid diagrams.
 - [`docs/benchmark.md`](docs/benchmark.md) — measured CU + account-rent costs.
 - [`docs/demo.md`](docs/demo.md) — the §19.1 demo script and negative cases.
+- [`docs/getting-started.md`](docs/getting-started.md) — guide for new users.
 - [`docs/deploy.md`](docs/deploy.md) — end-to-end deployment runbook.
 - [`docs/deployment-log.md`](docs/deployment-log.md) — dated record of deployment work,
   problems, and follow-ups.

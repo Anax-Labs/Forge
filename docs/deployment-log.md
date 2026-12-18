@@ -89,6 +89,8 @@ keypair contents, or private RPC keys here.
 - [x] Redeploy the explorer so it picks up the new program ID.
 - [ ] Connect Vercel to `Anax-Labs/Forge` with root directory `web`, then retire
       `arynothic/forge-web`. Until then, web changes must be copied there.
+- [ ] Fix `forge add .`, which is rejected as escaping the repository although the
+      demo and deploy docs use it. Add a way to set the name in `forge init`.
 - [ ] Configure IPFS pins. Demo contents exist only on the deploy machine, so
       nobody else can clone them.
 - [ ] Move the repo to LiteSVM 0.18.4 and a newer Rust so its tests can run the
