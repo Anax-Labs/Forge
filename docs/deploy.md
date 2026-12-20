@@ -126,13 +126,14 @@ forge verify-program <program-id>  # VERIFIED / MISMATCH / UNVERIFIED_CLAIM
 command `bun run build`, and environment:
 
 ```
-NEXT_PUBLIC_FORGE_RPC=https://...-fast-devnet.helius-rpc.com   # Helius "secure URL"
+NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=...   # website-only key
 NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
 NEXT_PUBLIC_FORGE_IPFS_GATEWAYS=https://ipfs.io   # optional, comma separated
 ```
 
-`NEXT_PUBLIC_` values are visible to every visitor. Use the Helius **secure URL**,
-which contains no API key, never the `?api-key=` URL.
+`NEXT_PUBLIC_` values are visible to every visitor. Use a Helius key made
+only for the website, and first limit it to the site's domain (API Keys → Access control →
+Allowed Domains). Requests from other domains should then return HTTP 403.
 
 **Self-host:**
 

@@ -16,6 +16,13 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Explorer uses Helius
+
+- The explorer reads devnet through a Helius key limited to
+  `forge-web-wheat-beta.vercel.app`. Other origins get HTTP 403.
+- The first key was published in the site without a domain limit, so it was replaced and
+  deleted. The documented keyless "secure URL" was not offered in the dashboard.
+
 ## 2026-12-20: Explorer split into pages
 
 - `/` (overview), `/repos` (search, sort, filter) and `/how-it-works` (explanation,
@@ -23,7 +30,7 @@ keypair contents, or private RPC keys here.
 - New widgets: live Solana figures, latest commits, commits by repository and by
   contributor, records on Solana, SOL held as rent, quick start.
 - The dashboard now reads all program accounts in one request, to stay within the
-  Helius secure URL's rate limit. This will need an index once there are many commits.
+  Helius rate limit. This will need an index once there are many commits.
 - Removed the signed/unsigned gauge: the program rejects unsigned commits, so it
   always showed 100%.
 

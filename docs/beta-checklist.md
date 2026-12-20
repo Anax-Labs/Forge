@@ -38,7 +38,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] Correct the cost per commit
 - [x] Label the site "Beta, devnet, unaudited"
 - [x] Put these changes on the live site (copy to `arynothic/forge-web`)
-- [ ] Use a dedicated RPC key
+- [x] Use a dedicated RPC key
 - [ ] Connect Vercel to `Anax-Labs/Forge`
 
 ## 4. Install
@@ -56,7 +56,7 @@ computer, so configuring IPFS alone is not enough.
 ## Needed from the project owner
 
 - [x] Pinata account
-- [ ] Helius account
+- [x] Helius account
 - [x] Licence choice
 - [ ] Off-machine copy of the keypair backup
 

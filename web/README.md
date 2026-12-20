@@ -18,7 +18,7 @@ Status: **implemented (Phase 10b).**
 ## Configuration
 
 ```bash
-NEXT_PUBLIC_FORGE_RPC=https://...-fast-devnet.helius-rpc.com \
+NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=... \
 NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT \
 bun run dev
 ```
