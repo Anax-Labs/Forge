@@ -16,14 +16,14 @@ You need Git. Install the CLI from the
 
 ```bash
 # 1. Download Forge (Linux x86_64)
-NAME=forge-v0.1.0-beta.1-x86_64-unknown-linux-gnu
+NAME=forge-v0.1.0-beta.2-x86_64-unknown-linux-gnu
 # On a Mac with Apple silicon, use this name instead:
-# NAME=forge-v0.1.0-beta.1-aarch64-apple-darwin
-curl -fLO --retry 5 https://github.com/Anax-Labs/Forge/releases/download/v0.1.0-beta.1/$NAME.tar.gz
+# NAME=forge-v0.1.0-beta.2-aarch64-apple-darwin
+curl -fLO --retry 5 https://github.com/Anax-Labs/Forge/releases/download/v0.1.0-beta.2/$NAME.tar.gz
 tar -xzf $NAME.tar.gz
 export PATH="$PWD/$NAME:$PATH"          # for this terminal only
 
-# 2. Create a project
+# 2. Create a project. This prints your wallet address
 forge init my-project --name my-project
 cd my-project
 ```
@@ -40,9 +40,8 @@ echo "# My project" > README.md
 forge add .                             # or name files and folders
 forge commit -m "Initial commit"
 
-# 4. Find your wallet address and fund it (0.1 SOL is plenty to start)
-forge verify                            # the address is the text after "author="
-# paste it into https://faucet.solana.com and choose devnet
+# 4. Fund the wallet address from step 2 (0.1 SOL is plenty to start):
+#    paste it into https://faucet.solana.com and choose devnet
 
 # 5. Push
 forge push

@@ -111,7 +111,6 @@ A snapshot of this code is published on Forge itself:
 or clone it:
 
 ```bash
-export FORGE_IPFS_GATEWAYS=https://ipfs.filebase.io   # needed with v0.1.0-beta.1
 forge clone 3RYjTFVC1W1Ct3DwJShFHS3TbzCuWAeXPvAfuYvnkRRz forge
 ```
 

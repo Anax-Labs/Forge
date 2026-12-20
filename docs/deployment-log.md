@@ -16,6 +16,14 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Second release, v0.1.0-beta.2
+
+- Tagged `ab704a8`. Adds the new IPFS gateways, prints the wallet address on `forge init`,
+  and explains a push from an unfunded wallet.
+- The published Linux download cloned and verified the `forge` repository with default
+  settings. The macOS download was built but not run; `v0.1.0-beta.1` did run on a Mac.
+- The explorer fix is live: the `forge` files, folders and README load in a browser.
+
 ## 2026-12-20: IPFS gateways changed
 
 - The explorer could not show the `forge` files: Pinata's public gateway returned HTTP 429

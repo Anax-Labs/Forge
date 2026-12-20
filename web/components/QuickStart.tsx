@@ -1,7 +1,7 @@
 import { CopyButton } from "@/components/ui";
 import { SOURCE_URL } from "@/lib/config";
 
-const RELEASE = "v0.1.0-beta.1";
+const RELEASE = "v0.1.0-beta.2";
 
 const INSTALL = `NAME=forge-${RELEASE}-x86_64-unknown-linux-gnu
 # Mac with Apple silicon:
@@ -15,8 +15,7 @@ cd my-project
 echo "# My project" > README.md
 forge add .
 forge commit -m "Initial commit"
-forge verify
-# fund the address after "author=" at
+# fund the wallet address that init printed at
 # https://faucet.solana.com (devnet), then:
 forge push
 forge verify`;
