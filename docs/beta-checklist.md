@@ -27,7 +27,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] Upload files and attestations together
 - [x] Record the storage address on Solana
 - [x] Upgrade the devnet program
-- [x] Support Pinata authentication (mocked tests; not tried with a real account)
+- [x] Support Pinata authentication (used for real on 2026-12-20)
 - [x] Clone through a public gateway, without running IPFS
 - [ ] Test a clone on a second computer
 
@@ -55,7 +55,7 @@ computer, so configuring IPFS alone is not enough.
 
 ## Needed from the project owner
 
-- [ ] Pinata account
+- [x] Pinata account
 - [ ] Helius account
 - [ ] Licence choice
 - [ ] Off-machine copy of the keypair backup

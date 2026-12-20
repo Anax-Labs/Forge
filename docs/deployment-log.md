@@ -16,6 +16,18 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: First repository published to IPFS
+
+- Pushed `hello-forge` with a real Pinata account. Transaction
+  `3AfrJQzqDokAoSBBiB5xBujBNuh55HE7LfZmrp7gfp48NJhRENN549D1R5Jko4bTktyPdJp3gXYK71nSh4xN1JUF`.
+- Cloned it through a public gateway with none of the author's files: `VERIFIED`.
+  This was on the same computer; a second computer is still to be tried.
+- Only Pinata's gateway served the files; `ipfs.io` and `dweb.link` returned HTTP 429
+  (rate limited) in the same test.
+- CI failed on `52bd7ed` because the Solana 4.3.1 download now returns 404. CI moved to
+  4.3.2, which builds a `.so` identical to the deployed one.
+- The Pinata JWT is in `~/.config/forge-pinata.jwt` (owner-only), outside git.
+
 ## 2026-12-20: Explorer updated
 
 - Copied the code browser, README view, commit messages, cost fix and beta label to
@@ -30,7 +42,6 @@ keypair contents, or private RPC keys here.
 - `solana program dump` matches the tested `.so` byte for byte. Cost about 0.023 SOL.
 - Backup: `~/.config/solana/forge/devnet-2026-12-20/` (owner-only). The previous
   build is in `devnet-2026-12-18/` and can be redeployed to roll back.
-- Not yet used on devnet: no repository has published files, pending a Pinata account.
 
 ## 2026-12-20: Cloning from other computers
 

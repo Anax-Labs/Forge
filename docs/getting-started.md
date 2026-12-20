@@ -65,7 +65,6 @@ Creating a repository with two commits cost about 0.0039 SOL on devnet.
 
 - **Cloning works only where the files are stored.** To let anyone clone,
   set `FORGE_PINATA_JWT` (a Pinata API token) or `FORGE_IPFS_API` (a Kubo node)
-  before `forge push`. This makes the files public. It has not been tried with a
-  real Pinata account yet. Otherwise, clone on the author's computer with
+  before `forge push`. This makes the files public. Otherwise, clone on the author's computer with
   `FORGE_STORAGE=/path/to/my-project/.forge forge clone <address> <folder>`.
 - **Commits are public and permanent on devnet** as hashes and wallet addresses.
