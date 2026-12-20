@@ -29,7 +29,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] Upgrade the devnet program
 - [x] Support Pinata authentication (used for real on 2026-12-20)
 - [x] Clone through a public gateway, without running IPFS
-- [ ] Test a clone on a second computer
+- [x] Test a clone on a second computer
 
 ## 3. Website
 
@@ -46,7 +46,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] Default the CLI to devnet
 - [x] Release workflow for ready-made downloads
 - [x] Publish the first release (`v0.1.0-beta.1`)
-- [ ] Try the Mac download on a real Mac
+- [x] Try the Mac download on a real Mac
 
 ## 5. Launch
 
@@ -59,7 +59,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] Pinata account
 - [x] Helius account
 - [x] Licence choice
-- [ ] Off-machine copy of the keypair backup
+- [x] Off-machine copy of the keypair backup
 
 ## After the beta
 

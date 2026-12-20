@@ -16,6 +16,12 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Clone verified on a second computer
+
+- On another person's Apple silicon Mac, the published macOS download ran without a
+  security warning when fetched with `curl`, cloned `hello-forge` from devnet and IPFS, and
+  printed `VERIFIED`.
+
 ## 2026-12-20: First release, v0.1.0-beta.1
 
 - Tagged `a808c6b`. GitHub built Linux x86_64 and macOS Apple silicon downloads and
@@ -173,7 +179,7 @@ keypair contents, or private RPC keys here.
 
 - [x] Correct the explorer's "Live on Solana" and per-commit cost claims
       ([`benchmark.md`](benchmark.md)).
-- [ ] Copy the keypair backup to encrypted storage off the deploy machine.
+- [x] Copy the keypair backup off the deploy machine.
 - [ ] Generate and publish the IDL. `anchor build` with Anchor 1.1.2 cannot build v3.
 - [x] Redeploy the explorer so it picks up the new program ID.
 - [ ] Connect Vercel to `Anax-Labs/Forge` with root directory `web`, then retire
