@@ -16,6 +16,16 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: First release, v0.1.0-beta.1
+
+- Tagged `a808c6b`. GitHub built Linux x86_64 and macOS Apple silicon downloads and
+  published a pre-release. CI passed on the same commit.
+- The published Linux file cloned and verified `hello-forge` from devnet. It needs glibc
+  2.34 or newer. The macOS file has only been built, not run, and is not signed by Apple.
+- Following the guide in a clean home folder showed that `forge init` gave no wallet
+  address and an unfunded push failed with a raw RPC error. Both are fixed for the next
+  release; until then the guide reads the address from `forge verify`.
+
 ## 2026-12-20: Explorer uses Helius
 
 - The explorer reads devnet through a Helius key limited to

@@ -44,8 +44,9 @@ computer, so configuring IPFS alone is not enough.
 ## 4. Install
 
 - [x] Default the CLI to devnet
-- [x] Release workflow for ready-made downloads (not run yet)
-- [ ] Publish the first release by pushing a version tag
+- [x] Release workflow for ready-made downloads
+- [x] Publish the first release (`v0.1.0-beta.1`)
+- [ ] Try the Mac download on a real Mac
 
 ## 5. Launch
 

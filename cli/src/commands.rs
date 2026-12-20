@@ -74,6 +74,9 @@ fn init(dir: Option<String>, name: Option<String>) -> Result<()> {
         "Initialized empty Forge repository in {} (SHA-256, branch main)",
         repo.root.display()
     );
+    let wallet = wallet::load_repo_wallet(&repo.root, wallet_rel)?;
+    println!("Wallet: {}", wallet.pubkey());
+    println!("Fund it with devnet SOL at https://faucet.solana.com before you push.");
     Ok(())
 }
 

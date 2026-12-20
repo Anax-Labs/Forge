@@ -188,6 +188,18 @@ impl Clone for Inner {
     }
 }
 
+/// Whether an RPC error means the paying wallet is empty or too low.
+fn is_out_of_funds(error: &str) -> bool {
+    [
+        "may not be used to pay transaction fees",
+        "found no record of a prior credit",
+        "insufficient lamports",
+        "insufficient funds",
+    ]
+    .iter()
+    .any(|text| error.contains(text))
+}
+
 /// RPC used when `FORGE_RPC` is unset. Forge is deployed on devnet only.
 pub const DEFAULT_RPC: &str = "https://api.devnet.solana.com";
 
@@ -323,6 +335,13 @@ impl Chain {
                         let text = err.to_string();
                         if text.contains("StaleBranchHead") || text.contains("6015") {
                             bail!(ChainError::StaleHead);
+                        }
+                        if is_out_of_funds(&text) {
+                            bail!(
+                                "wallet {} does not have enough SOL for this transaction; \
+                                 for devnet, get some at https://faucet.solana.com",
+                                payer.pubkey()
+                            );
                         }
                         Err(err.into())
                     }
@@ -937,4 +956,18 @@ pub fn parse_address(s: &str) -> Result<Address> {
 /// 32-byte oid as a Forge tagged string.
 pub fn oid_from_bytes32(bytes: &[u8; 32]) -> Result<Oid> {
     Oid::new(HashAlgorithm::Sha256, bytes.to_vec()).map_err(Into::into)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognises_unfunded_wallet_errors() {
+        assert!(is_out_of_funds(
+            "Transaction simulation failed: This account may not be used to pay transaction fees"
+        ));
+        assert!(is_out_of_funds("insufficient funds for rent"));
+        assert!(!is_out_of_funds("custom program error: 0x177f"));
+    }
 }
