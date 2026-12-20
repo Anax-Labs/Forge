@@ -13,8 +13,8 @@ see `VERIFIED`, push their own repository, and read its code on the website.
 
 ## 1. Tests
 
-- [ ] Upgrade LiteSVM, Rust and CI's Solana version so tests run the v3 contract
-- [ ] Make onchain tests fail, not skip, when the program is not built
+- [x] Upgrade LiteSVM, Rust and CI's Solana version so tests run the v3 contract
+- [x] Make onchain tests fail, not skip, when the program is not built
 
 ## 2. Cloning from any computer
 

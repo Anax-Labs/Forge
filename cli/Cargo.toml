@@ -24,15 +24,15 @@ hex = "0.4"
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-solana-keypair = "3"
+solana-keypair = "3.1.2"
 solana-pubkey = "3.0"
 solana-signature = "3"
 solana-signer = "3"
-solana-message = "3.0.1"
-solana-transaction = "3.0.2"
-solana-account = "3"
-solana-rpc-client = "3"
-litesvm = { version = "0.10.0", features = ["precompiles"] }
+solana-message = "4.2.4"
+solana-transaction = "4.1.5"
+solana-account = "4.3"
+solana-rpc-client = "4.3"
+litesvm = { version = "0.18.4", features = ["precompiles"] }
 thiserror = { workspace = true }
 
 [dev-dependencies]

@@ -15,6 +15,17 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Anchor CLI 1.1.2, Rust 1.89.0 |
 
+## 2026-12-20: Tests run against the deployable build
+
+- Moved to Rust 1.99.1, LiteSVM 0.18.4 and Solana 4.3.2 crates; CI now uses
+  Solana CLI 4.3.1. CI has not yet run with these versions.
+- All 154 Rust tests pass with none skipped, using the same `.so` that is live on
+  devnet (sha256 `46780b5a…`).
+- Onchain tests now fail when the `.so` is missing. `FORGE_SKIP_ONCHAIN_TESTS=1`
+  leaves them out; only the CI job that does not build the program sets it.
+- `Cargo.lock` holds the Solana crates at 4.3.2, because LiteSVM 0.18.4 was tested
+  with that version. A plain `cargo update` may select 4.4.x.
+
 ## 2026-12-18: New-user fixes in the CLI
 
 - `forge add .` was rejected as escaping the repository; it now works, and paths
@@ -102,9 +113,9 @@ keypair contents, or private RPC keys here.
 - [x] Fix `forge add .` and add `forge init --name`.
 - [ ] Configure IPFS pins. Demo contents exist only on the deploy machine, so
       nobody else can clone them.
-- [ ] Move the repo to LiteSVM 0.18.4 and a newer Rust so its tests can run the
+- [x] Move the repo to LiteSVM 0.18.4 and a newer Rust so its tests can run the
       v3 build; update the Solana version in CI to match.
-- [ ] Make the LiteSVM tests fail, not skip, when the `.so` is missing in CI.
+- [x] Make the LiteSVM tests fail, not skip, when the `.so` is missing in CI.
 
 ## 2026-12-17: Explorer
 

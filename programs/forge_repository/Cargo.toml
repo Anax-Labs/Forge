@@ -30,12 +30,12 @@ solana-instructions-sysvar = "3.0.1"
 # `precompiles` makes LiteSVM run the native Ed25519 verifier used by
 # `create_commit` introspection tests (§9.4). Without it, an Ed25519 instruction
 # is treated as an unknown program and fails with `UnsupportedProgramId`.
-litesvm = { version = "0.10.0", features = ["precompiles"] }
-solana-message = "3.0.1"
-solana-transaction = "3.0.2"
+litesvm = { version = "0.18.4", features = ["precompiles"] }
+solana-message = "4.2.4"
+solana-transaction = "4.1.5"
 solana-signer = "3.0.0"
-solana-keypair = "3.0.1"
-solana-account = "3"
+solana-keypair = "3.1.2"
+solana-account = "4.3"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

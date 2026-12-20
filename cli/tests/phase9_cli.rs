@@ -19,7 +19,12 @@ static CWD: Mutex<()> = Mutex::new(());
 fn setup() -> Option<(tempfile::TempDir, Chain, Keypair)> {
     let so = chain::default_program_so();
     if !so.exists() {
-        eprintln!("skipping: {} missing (run `anchor build`)", so.display());
+        assert!(
+            std::env::var_os("FORGE_SKIP_ONCHAIN_TESTS").is_some(),
+            "{} not found: build the program first, or set FORGE_SKIP_ONCHAIN_TESTS=1",
+            so.display()
+        );
+        eprintln!("skipping: FORGE_SKIP_ONCHAIN_TESTS is set");
         return None;
     }
     let tmp = tempfile::tempdir().unwrap();

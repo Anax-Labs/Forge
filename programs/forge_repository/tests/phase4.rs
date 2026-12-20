@@ -43,10 +43,12 @@ fn instructions_sysvar() -> Address {
 fn setup() -> Option<(LiteSVM, Address, Keypair)> {
     let so = program_so();
     if !so.exists() {
-        eprintln!(
-            "skipping LiteSVM test: {} not found (run `anchor build` first)",
+        assert!(
+            std::env::var_os("FORGE_SKIP_ONCHAIN_TESTS").is_some(),
+            "{} not found: build the program first, or set FORGE_SKIP_ONCHAIN_TESTS=1",
             so.display()
         );
+        eprintln!("skipping: FORGE_SKIP_ONCHAIN_TESTS is set");
         return None;
     }
     let mut svm = LiteSVM::new();

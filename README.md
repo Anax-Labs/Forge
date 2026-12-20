@@ -36,8 +36,8 @@ docs/                        protocol.md, threat-model.md
 
 ## Prerequisites
 
-- Rust **1.89.0** (pinned by [`rust-toolchain.toml`](rust-toolchain.toml), installed via rustup)
-- Solana CLI **3.1.x** (Agave)
+- Rust **1.99.1** (pinned by [`rust-toolchain.toml`](rust-toolchain.toml), installed via rustup)
+- Solana CLI **4.3.x** (Agave)
 - Anchor CLI **1.1.2**
 - Node.js 26+ (for the TS workspaces; not needed until Phase 10)
 
@@ -47,7 +47,8 @@ docs/                        protocol.md, threat-model.md
 # Build everything
 cargo build --workspace
 
-# Run unit/integration tests (golden vectors + LiteSVM program tests)
+# Run unit/integration tests. Build the program first: the LiteSVM tests fail
+# without it. Set FORGE_SKIP_ONCHAIN_TESTS=1 to leave them out.
 cargo test --workspace
 
 # Lint

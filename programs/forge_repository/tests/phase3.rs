@@ -43,15 +43,17 @@ fn system_program() -> Address {
     SYSTEM_PROGRAM.parse().unwrap()
 }
 
-/// Returns a fresh VM with the program loaded, or `None` if the artifact is
-/// missing (so the test can skip instead of failing spuriously).
+/// Returns a fresh VM with the program loaded. A missing artifact is a failure
+/// unless `FORGE_SKIP_ONCHAIN_TESTS` is set, which returns `None`.
 fn setup() -> Option<(LiteSVM, Address, Keypair)> {
     let so = program_so();
     if !so.exists() {
-        eprintln!(
-            "skipping LiteSVM test: {} not found (run `anchor build` first)",
+        assert!(
+            std::env::var_os("FORGE_SKIP_ONCHAIN_TESTS").is_some(),
+            "{} not found: build the program first, or set FORGE_SKIP_ONCHAIN_TESTS=1",
             so.display()
         );
+        eprintln!("skipping: FORGE_SKIP_ONCHAIN_TESTS is set");
         return None;
     }
     let mut svm = LiteSVM::new();

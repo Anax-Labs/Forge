@@ -5,7 +5,7 @@ of what was done and why, see [`deployment-log.md`](deployment-log.md).
 
 ## 0. Prerequisites
 
-- Rust **1.89.0** (pinned via `rust-toolchain.toml`), Solana CLI 3.x, Anchor CLI
+- Rust **1.99.1** (pinned via `rust-toolchain.toml`), Solana CLI 4.3.x, Anchor CLI
   **1.1.2**, Bun 1.4+.
 - A devnet wallet with SOL (upgrade authority + fee payer).
 - IPFS pinning endpoint(s) for real storage (optional for a single-machine demo).
@@ -19,17 +19,17 @@ anchor build     # target/deploy/forge_repository.so + target/idl/forge_reposito
 
 ### Check the artifact before deploying
 
-The LiteSVM tests **skip and still report `ok`** if the `.so` is missing. Build
-first, then confirm nothing was skipped:
+The LiteSVM tests run against this `.so` and fail if it is missing. Make sure
+`FORGE_SKIP_ONCHAIN_TESTS` is not set, or they are left out:
 
 ```bash
-cargo test --workspace -- --nocapture 2>&1 | tee /tmp/forge-test.log
-grep -ci skipping /tmp/forge-test.log                       # must be 0
+cargo test --workspace --locked
 readelf -h target/deploy/forge_repository.so | grep Flags   # SBPF version
 ```
 
 Devnet rejects new SBPF v0–v2 deployments (SIMD-0500), so the artifact must be
-**v3**, the default in Solana CLI 4.3.1. LiteSVM 0.10.0 cannot load that build.
+**v3**, the default in Solana CLI 4.3.1. Loading it in tests needs LiteSVM 0.18.4
+or later.
 
 ## 2. Program keypair (critical)
 

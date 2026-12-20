@@ -8,7 +8,7 @@ env:
   CARGO_TERM_COLOR: always
   # Prebuilt Anchor/AVM binaries require GLIBC_2.39 (Ubuntu 24.04).
   # Do not downgrade these jobs to ubuntu-22.04.
-  SOLANA_VERSION: v3.1.10
+  SOLANA_VERSION: v4.3.1
   ANCHOR_VERSION: 1.1.2
 
 jobs:
@@ -19,16 +19,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.89.0"
+          toolchain: "1.99.1"
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: Build workspace
         run: cargo build --workspace --locked
       - name: Test (golden vectors + LiteSVM program tests)
-        # The LiteSVM program tests skip here because no SBF artifact exists
-        # until `anchor build`; the `anchor` job runs them against the built
-        # program below.
+        # This job builds no program, so it skips the LiteSVM tests explicitly.
+        # The `anchor` job runs them, and fails if the program is missing.
         run: cargo test --workspace --locked
+        env:
+          FORGE_SKIP_ONCHAIN_TESTS: "1"
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -W clippy::all -W clippy::pedantic
       - name: Format check
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.89.0"
+          toolchain: "1.99.1"
       - uses: Swatinem/rust-cache@v2
       - name: Install Solana CLI
         run: |
@@ -61,8 +62,8 @@ jobs:
       - name: Anchor build
         run: anchor build
       - name: Test (LiteSVM program tests against built artifact)
-        # `anchor build` produced target/deploy/forge_repository.so, so the
-        # Phase 3 LiteSVM tests execute here rather than skipping.
+        # Uses target/deploy/forge_repository.so from the step above. A missing
+        # program is a failure here, not a skip.
         run: cargo test --workspace --locked
 
   typescript:
