@@ -16,6 +16,18 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Forge hosted on Forge
+
+- Published a snapshot of GitHub commit `0c3060e` as `forge`:
+  `3RYjTFVC1W1Ct3DwJShFHS3TbzCuWAeXPvAfuYvnkRRz`. 177 files, one commit. The only
+  difference from GitHub is a `.forge/` line that the CLI adds to `.gitignore`.
+- Owner wallet `HdLJtYUCjzcCgBKgdmPT4gKvBFkCCZXwSNsmyaYQNeZX`, funded with 0.1 SOL;
+  publishing cost about 0.0029 SOL. Its key is backed up in
+  `~/.config/solana/forge/forge-showcase-2026-12-20/`.
+- Cloned back from devnet and IPFS: `VERIFIED`, and identical to the published copy.
+- The working copy is `forge-showcase`, next to this repository. It does not update
+  itself when GitHub changes.
+
 ## 2026-12-20: Clone verified on a second computer
 
 - On another person's Apple silicon Mac, the published macOS download ran without a

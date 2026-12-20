@@ -51,7 +51,7 @@ computer, so configuring IPFS alone is not enough.
 ## 5. Launch
 
 - [x] Add a licence (Apache-2.0)
-- [ ] Host Forge's own code on Forge as the showcase repository
+- [x] Host Forge's own code on Forge as the showcase repository
 - [ ] Have a new person follow the guide from start to finish
 
 ## Needed from the project owner

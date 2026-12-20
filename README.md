@@ -104,6 +104,16 @@ history root. CLI: `init/add/commit/push/clone/log/branch/checkout/verify/status
 Storage: IPFS bundles with ≥2 pins. Identity: wallet-signed commit attestations.
 Network: Solana devnet.
 
+## Forge on Forge
+
+A snapshot of this code is published on Forge itself:
+[view it on the explorer](https://forge-web-wheat-beta.vercel.app/repo/3RYjTFVC1W1Ct3DwJShFHS3TbzCuWAeXPvAfuYvnkRRz),
+or clone it:
+
+```bash
+forge clone 3RYjTFVC1W1Ct3DwJShFHS3TbzCuWAeXPvAfuYvnkRRz forge
+```
+
 ## License
 
 [Apache License 2.0](LICENSE)
