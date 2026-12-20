@@ -37,7 +37,7 @@ computer, so configuring IPFS alone is not enough.
 - [x] File browser and README view (same condition)
 - [x] Correct the cost per commit
 - [x] Label the site "Beta, devnet, unaudited"
-- [ ] Put these changes on the live site (copy to `arynothic/forge-web`)
+- [x] Put these changes on the live site (copy to `arynothic/forge-web`)
 - [ ] Use a dedicated RPC key
 - [ ] Connect Vercel to `Anax-Labs/Forge`
 

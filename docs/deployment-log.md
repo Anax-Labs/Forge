@@ -16,6 +16,12 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Explorer updated
+
+- Copied the code browser, README view, commit messages, cost fix and beta label to
+  `arynothic/forge-web` (`c71effa`); Vercel deployed it. Repositories show "Files not
+  published" until their owner pushes with IPFS storage configured.
+
 ## 2026-12-20: Devnet upgraded with `set_branch_manifest`
 
 - The project owner approved ADR 0010 and the upgrade.
