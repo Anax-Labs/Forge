@@ -9,19 +9,29 @@ keypair contents, or private RPC keys here.
 | Item | Value |
 |---|---|
 | Program ID | `JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT` |
-| Devnet program | **Live** since 2026-12-18 (slot 534352255) |
+| Devnet program | **Live** since 2026-12-18, last upgraded 2026-12-20 (slot 535157752) |
+| Deployed build | 429,240 bytes, sha256 `9a4330dac4474c995bb9a7d62b8bb38737391c25747cce06b10f15dbd3b96f94` |
 | Upgrade authority | `4FbMC8x7rfd8ddapbvTpLJ7x48qbHawgDj2xUJdvFXY7` |
 | ProgramData | `spZkP6Ms4BcKHSarbcuAN4MsQiVCeKJf1xCtAw8D9gy` |
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
-| Toolchain used | Solana CLI 4.3.1, Anchor CLI 1.1.2, Rust 1.89.0 |
+| Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
-## 2026-12-20: Cloning from other computers (not deployed)
+## 2026-12-20: Devnet upgraded with `set_branch_manifest`
+
+- The project owner approved ADR 0010 and the upgrade.
+- Ran `solana program extend` (10,240 bytes), then `solana program deploy`.
+  Signature `5ThYrnyeLy6w5GdiY231YGDNssNLwmQEmGHVJBSHnWn2nRAEaikUJU5mcbt5NERYED4JhXJrutciGfVqtg2MEVNu`.
+- `solana program dump` matches the tested `.so` byte for byte. Cost about 0.023 SOL.
+- Backup: `~/.config/solana/forge/devnet-2026-12-20/` (owner-only). The previous
+  build is in `devnet-2026-12-18/` and can be redeployed to roll back.
+- Not yet used on devnet: no repository has published files, pending a Pinata account.
+
+## 2026-12-20: Cloning from other computers
 
 - Added `set_branch_manifest`, IPFS publishing, gateway cloning and Pinata support
   ([ADR 0010](adr/0010-branch-manifest.md)). All 163 Rust tests pass, including a
-  clone that has none of the author's files. **Devnet still runs the old program.**
-- The new `.so` is 429,240 bytes, 8,016 more than the live one, so the upgrade may
-  need `solana program extend` first.
+  clone that has none of the author's files.
+- The new `.so` is 429,240 bytes, 8,016 more than the previous build.
 - Anchor 1.1.2 forces platform tools v1.52, which cannot build SBPF v3. The docs, CI
   and `tests/run.sh` use `cargo build-sbf`.
 - Running `anchor build` switched the active Solana CLI to 3.1.10. It was restored to
@@ -31,7 +41,7 @@ keypair contents, or private RPC keys here.
 
 - Moved to Rust 1.99.1, LiteSVM 0.18.4 and Solana 4.3.2 crates; CI now uses
   Solana CLI 4.3.1. CI has not yet run with these versions.
-- All 154 Rust tests pass with none skipped, using the same `.so` that is live on
+- All 154 Rust tests pass with none skipped, using the `.so` then live on
   devnet (sha256 `46780b5a…`).
 - Onchain tests now fail when the `.so` is missing. `FORGE_SKIP_ONCHAIN_TESTS=1`
   leaves them out; only the CI job that does not build the program sets it.

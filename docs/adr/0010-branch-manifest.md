@@ -1,7 +1,6 @@
 # ADR 0010: Finding repository contents from the chain
 
-Status: **proposed**. Implemented and tested locally; the devnet program has not
-been upgraded. Upgrading needs the project owner's approval.
+Status: **accepted** 2026-12-20, and live on devnet since the same day.
 
 ## Context
 

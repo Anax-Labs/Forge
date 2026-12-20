@@ -68,6 +68,9 @@ solana program deploy target/deploy/forge_repository.so \
 solana program show JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT --url devnet
 ```
 
+For an upgrade, first extend the program if the new `.so` is larger than the live
+one: `solana program extend <PROGRAM_ID> 10240 --url devnet`.
+
 Verify that the chain holds the file you tested, then back up the `.so`, the
 program keypair and the upgrade-authority keypair outside the repo:
 

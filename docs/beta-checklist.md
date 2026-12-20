@@ -23,10 +23,10 @@ computer, so configuring IPFS alone is not enough.
 
 - [x] Design how the storage address is recorded onchain
       ([ADR 0010](adr/0010-branch-manifest.md))
-- [ ] Approve the design
+- [x] Approve the design
 - [x] Upload files and attestations together
-- [x] Record the storage address on Solana (tested locally only)
-- [ ] Upgrade the devnet program
+- [x] Record the storage address on Solana
+- [x] Upgrade the devnet program
 - [x] Support Pinata authentication (mocked tests; not tried with a real account)
 - [x] Clone through a public gateway, without running IPFS
 - [ ] Test a clone on a second computer
