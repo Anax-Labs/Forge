@@ -103,3 +103,7 @@ Program: `initialize_repository`, `create_commit` (Ed25519 verify),
 history root. CLI: `init/add/commit/push/clone/log/branch/checkout/verify/status`.
 Storage: IPFS bundles with ≥2 pins. Identity: wallet-signed commit attestations.
 Network: Solana devnet.
+
+## License
+
+[Apache License 2.0](LICENSE)

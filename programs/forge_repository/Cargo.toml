@@ -3,6 +3,7 @@ name = "forge_repository"
 version = "0.1.0"
 description = "Forge onchain version-control protocol program"
 edition.workspace = true
+license.workspace = true
 # Also compiled by the Solana toolchain, whose Rust is older than the workspace's.
 rust-version = "1.89.0"
 

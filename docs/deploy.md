@@ -126,10 +126,13 @@ forge verify-program <program-id>  # VERIFIED / MISMATCH / UNVERIFIED_CLAIM
 command `bun run build`, and environment:
 
 ```
-NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=...
+NEXT_PUBLIC_FORGE_RPC=https://...-fast-devnet.helius-rpc.com   # Helius "secure URL"
 NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
 NEXT_PUBLIC_FORGE_IPFS_GATEWAYS=https://ipfs.io   # optional, comma separated
 ```
+
+`NEXT_PUBLIC_` values are visible to every visitor. Use the Helius **secure URL**,
+which contains no API key, never the `?api-key=` URL.
 
 **Self-host:**
 

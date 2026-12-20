@@ -3,6 +3,7 @@ name = "forge-storage"
 version = "0.1.0"
 description = "Content-addressed storage layer for Forge (IPFS hot / Arweave cold)"
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 
 [dependencies]

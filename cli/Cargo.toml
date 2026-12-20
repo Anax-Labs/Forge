@@ -3,6 +3,7 @@ name = "forge"
 version = "0.1.0"
 description = "Forge CLI — Git-backed onchain version control client"
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 
 [lib]

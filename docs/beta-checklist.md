@@ -49,7 +49,7 @@ computer, so configuring IPFS alone is not enough.
 
 ## 5. Launch
 
-- [ ] Add a licence
+- [x] Add a licence (Apache-2.0)
 - [ ] Host Forge's own code on Forge as the showcase repository
 - [ ] Have a new person follow the guide from start to finish
 
@@ -57,7 +57,7 @@ computer, so configuring IPFS alone is not enough.
 
 - [x] Pinata account
 - [ ] Helius account
-- [ ] Licence choice
+- [x] Licence choice
 - [ ] Off-machine copy of the keypair backup
 
 ## After the beta
