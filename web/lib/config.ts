@@ -25,7 +25,7 @@ export const SOURCE_URL = "https://github.com/Anax-Labs/Forge";
 /** Public IPFS gateways, tried in order. Their responses are always re-hashed. */
 export const IPFS_GATEWAYS = (
   process.env.NEXT_PUBLIC_FORGE_IPFS_GATEWAYS ??
-  "https://gateway.pinata.cloud,https://ipfs.io,https://dweb.link"
+  "https://ipfs.filebase.io,https://gateway.pinata.cloud"
 )
   .split(",")
   .map((url) => url.trim())

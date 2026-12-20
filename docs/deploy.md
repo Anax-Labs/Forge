@@ -90,7 +90,7 @@ export FORGE_PROGRAM_ID="JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT"
 export FORGE_PINATA_JWT="..."                        # publish files through Pinata
 export FORGE_IPFS_API="http://127.0.0.1:5001"        # or through a Kubo node
 export FORGE_IPFS_API_2="http://other-host:5001"     # second Kubo node (optional)
-export FORGE_IPFS_GATEWAYS="https://ipfs.io"         # gateways for reading (optional)
+export FORGE_IPFS_GATEWAYS="https://ipfs.filebase.io" # gateways for reading (optional)
 export FORGE_ARWEAVE_URL="https://node2.irys.xyz"    # tag checkpoints (optional)
 export FORGE_STORAGE="/path/to/shared-cas"           # optional shared CAS root
 ```
@@ -128,7 +128,7 @@ command `bun run build`, and environment:
 ```
 NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=...   # website-only key
 NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
-NEXT_PUBLIC_FORGE_IPFS_GATEWAYS=https://ipfs.io   # optional, comma separated
+NEXT_PUBLIC_FORGE_IPFS_GATEWAYS=https://ipfs.filebase.io   # optional, comma separated
 ```
 
 `NEXT_PUBLIC_` values are visible to every visitor. Use a Helius key made

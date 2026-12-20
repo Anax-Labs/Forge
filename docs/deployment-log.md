@@ -16,6 +16,14 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: IPFS gateways changed
+
+- The explorer could not show the `forge` files: Pinata's public gateway returned HTTP 429
+  for the 1.3 MB bundle, and `ipfs.io` and `dweb.link` no longer serve files directly.
+- The CLI and explorer now default to `ipfs.filebase.io`, then `gateway.pinata.cloud`.
+- `v0.1.0-beta.1` still has the old list. If a clone fails with HTTP 429, run
+  `export FORGE_IPFS_GATEWAYS=https://ipfs.filebase.io` first.
+
 ## 2026-12-20: Forge hosted on Forge
 
 - Published a snapshot of GitHub commit `0c3060e` as `forge`:

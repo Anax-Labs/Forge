@@ -10,11 +10,8 @@ use crate::http::{HttpBody, HttpMethod, HttpRequest, HttpTransport};
 /// Pinata v3 upload endpoint.
 pub const PINATA_UPLOAD_URL: &str = "https://uploads.pinata.cloud/v3/files";
 /// Gateways tried in order when none are configured.
-pub const DEFAULT_GATEWAYS: [&str; 3] = [
-    "https://gateway.pinata.cloud",
-    "https://ipfs.io",
-    "https://dweb.link",
-];
+pub const DEFAULT_GATEWAYS: [&str; 2] =
+    ["https://ipfs.filebase.io", "https://gateway.pinata.cloud"];
 
 /// Read-only access to IPFS through HTTP gateways.
 pub struct GatewayClient<T> {
@@ -23,7 +20,7 @@ pub struct GatewayClient<T> {
 }
 
 impl<T: HttpTransport> GatewayClient<T> {
-    /// Gateways are origins such as `https://ipfs.io`, tried in order.
+    /// Gateways are origins such as `https://ipfs.filebase.io`, tried in order.
     pub fn new(gateways: Vec<String>, transport: T) -> Self {
         Self {
             gateways,
