@@ -26,6 +26,7 @@ keypair contents, or private RPC keys here.
   (rate limited) in the same test.
 - CI failed on `52bd7ed` because the Solana 4.3.1 download now returns 404. CI moved to
   4.3.2, which builds a `.so` identical to the deployed one.
+  CI then passed on `5792483`: 163 Rust tests, none skipped.
 - The Pinata JWT is in `~/.config/forge-pinata.jwt` (owner-only), outside git.
 
 ## 2026-12-20: Explorer updated
