@@ -34,6 +34,12 @@ async function sha256(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", copy.buffer));
 }
 
+/** The ID Git (SHA-256 mode) and Forge give a file with this text. */
+export async function gitBlobId(text: string): Promise<Uint8Array> {
+  const body = new TextEncoder().encode(text);
+  return sha256(concat(new TextEncoder().encode(`blob ${body.length}\0`), body));
+}
+
 export async function historyRootChain(
   repoPda: Uint8Array,
   commits: Array<{ oid: Uint8Array; seq: number }>,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 /** Smooth area chart with hover tooltip. */
 export function AreaChart({ values, labels }: { values: number[]; labels: string[] }) {
@@ -20,7 +20,7 @@ export function AreaChart({ values, labels }: { values: number[]; labels: string
   const h = hover ?? -1;
   return (
     <div style={{ position: "relative" }}>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
+      <svg className="chart" role="img" aria-label={`Commits per day, ${labels[0]} to ${labels[labels.length - 1]}. Total ${values.reduce((a, b) => a + b, 0)}.`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
         onMouseLeave={() => setHover(null)}
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -72,17 +72,17 @@ export function Heatmap({ counts }: { counts: number[] }) {
   );
 }
 
-/** Segmented bar gauge, like the reference's engagement/satisfaction bars. */
-export function Gauge({ pct, color, label }: { pct: number; color: "g" | "r"; label: string }) {
-  const total = 10;
-  const on = Math.round((pct / 100) * total);
+/** Horizontal bars for comparing counts. One hue: length carries the value. */
+export function BarList({ rows }: { rows: { key: string; label: ReactNode; value: number }[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="gauge">
-      <b>{Math.round(pct)}%</b>
-      <div className="bars">
-        {Array.from({ length: total }, (_, i) => <i key={i} className={i < on ? `on ${color}` : ""} />)}
-      </div>
-      <span>{label}</span>
-    </div>
+    <ul className="barlist">
+      {rows.map((r) => (
+        <li key={r.key}>
+          <div className="barlist-top"><span>{r.label}</span><b>{r.value}</b></div>
+          <div className="barlist-track"><i style={{ width: `${(r.value / max) * 100}%` }} /></div>
+        </li>
+      ))}
+    </ul>
   );
 }

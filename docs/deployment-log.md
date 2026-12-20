@@ -16,6 +16,17 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Rust 1.99.1 |
 
+## 2026-12-20: Explorer split into pages
+
+- `/` (overview), `/repos` (search, sort, filter) and `/how-it-works` (explanation,
+  comparison, costs, questions and an interactive fingerprint demo).
+- New widgets: live Solana figures, latest commits, commits by repository and by
+  contributor, records on Solana, SOL held as rent, quick start.
+- The dashboard now reads all program accounts in one request, to stay within the
+  Helius secure URL's rate limit. This will need an index once there are many commits.
+- Removed the signed/unsigned gauge: the program rejects unsigned commits, so it
+  always showed 100%.
+
 ## 2026-12-20: First repository published to IPFS
 
 - Pushed `hello-forge` with a real Pinata account. Transaction

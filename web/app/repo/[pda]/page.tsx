@@ -160,7 +160,7 @@ export default function RepoPage() {
         <div>
           <strong>{error}</strong>
           <div>
-            <Link href="/">← Back to repositories</Link>
+            <Link href="/repos">← Back to repositories</Link>
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function RepoPage() {
     <>
       <div className="page-title">
         <Avatar address={repo.owner} size={24} />
-        <Link href="/" title={repo.owner}>{shortAddress(repo.owner)}</Link>
+        <Link href={`/repos?q=${repo.owner}`} title={repo.owner}>{shortAddress(repo.owner)}</Link>
         <span className="sep">/</span>
         <Link href={`/repo/${repo.address}`}>{repo.name}</Link>
         <Badge>Public</Badge>
