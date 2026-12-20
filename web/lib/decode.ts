@@ -47,6 +47,8 @@ export interface BranchAccount {
   headCommit: Uint8Array;
   headSeq: number;
   authority: string;
+  /** Digest of the IPFS manifest (ADR 0010); all zeros when none is recorded. */
+  manifest: Uint8Array;
 }
 
 export interface CommitAccount {
@@ -102,6 +104,7 @@ export function decodeBranch(address: string, bytes: Uint8Array): BranchAccount 
     headCommit: bytes32(bytes, 72),
     headSeq: u64(bytes, 104),
     authority: pubkey(bytes, 112),
+    manifest: bytes32(bytes, 155),
   };
 }
 

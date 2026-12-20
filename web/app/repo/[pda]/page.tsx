@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { CodeBrowser } from "@/components/CodeBrowser";
 import { Avatar, Badge, CopyButton, Skeletons, dayLabel, timeAgo } from "@/components/ui";
 import { base58Decode, shortAddress } from "@/lib/base58";
-import { PROGRAM_ID, RPC_URL } from "@/lib/config";
+import { IPFS_GATEWAYS, PROGRAM_ID, RPC_URL } from "@/lib/config";
+import { type ObjectStore, loadContent } from "@/lib/content";
 import {
   type BranchAccount,
   type CommitAccount,
@@ -32,14 +34,22 @@ interface Loaded {
   historyOk: boolean | null;
 }
 
-type Tab = "commits" | "branches" | "tags" | "provenance";
+/** Offchain contents of the selected branch. */
+type Content =
+  | { state: "loading" | "none" }
+  | { state: "error"; message: string }
+  | { state: "ready"; store: ObjectStore; head: string };
+
+type Tab = "code" | "commits" | "branches" | "tags" | "provenance";
 
 export default function RepoPage() {
   const params = useParams<{ pda: string }>();
   const pda = params?.pda;
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("commits");
+  const [tab, setTab] = useState<Tab>("code");
+  const [branchName, setBranchName] = useState<string | null>(null);
+  const [content, setContent] = useState<Content>({ state: "loading" });
 
   useEffect(() => {
     if (!pda) return;
@@ -97,6 +107,41 @@ export default function RepoPage() {
     })();
   }, [pda]);
 
+  const branch =
+    data?.branches.find((b) => b.name === (branchName ?? data.repo.defaultBranch)) ?? null;
+
+  useEffect(() => {
+    if (!data) return;
+    if (!branch || isZero(branch.headCommit) || isZero(branch.manifest)) {
+      setContent({ state: "none" });
+      return;
+    }
+    let active = true;
+    setContent({ state: "loading" });
+    loadContent(IPFS_GATEWAYS, branch.manifest)
+      .then(({ store, head }) => {
+        if (!active) return;
+        if (head !== toHex(branch.headCommit)) {
+          setContent({ state: "error", message: "The published files are older than this branch." });
+        } else setContent({ state: "ready", store, head });
+      })
+      .catch((err) => {
+        if (active) setContent({ state: "error", message: err instanceof Error ? err.message : String(err) });
+      });
+    return () => {
+      active = false;
+    };
+  }, [data, branch]);
+
+  const subject = (oid: string): string | null => {
+    if (content.state !== "ready") return null;
+    try {
+      return content.store.commit(oid).subject;
+    } catch {
+      return null;
+    }
+  };
+
   const grouped = useMemo(() => {
     const groups: { day: string; items: CommitAccount[] }[] = [];
     for (const c of [...(data?.commits ?? [])].reverse()) {
@@ -141,13 +186,14 @@ export default function RepoPage() {
 
       <nav className="tabs">
         {([
+          ["code", "Code", null],
           ["commits", "Commits", commits.length],
           ["branches", "Branches", branches.length],
           ["tags", "Tags", tags.length],
           ["provenance", "Provenance", provenance.length],
-        ] as [Tab, string, number][]).map(([id, label, n]) => (
+        ] as [Tab, string, number | null][]).map(([id, label, n]) => (
           <button key={id} className={`tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>
-            {label} <span className="counter">{n}</span>
+            {label} {n !== null && <span className="counter">{n}</span>}
           </button>
         ))}
       </nav>
@@ -191,6 +237,43 @@ export default function RepoPage() {
             </div>
           )}
 
+          {tab === "code" && (
+            <>
+              {branches.length > 1 && (
+                <select
+                  className="input"
+                  style={{ width: "auto", marginBottom: 12 }}
+                  aria-label="Branch"
+                  value={branch?.name ?? ""}
+                  onChange={(e) => setBranchName(e.target.value)}
+                >
+                  {branches.map((b) => <option key={b.address}>{b.name}</option>)}
+                </select>
+              )}
+              {content.state === "loading" && <Skeletons n={2} />}
+              {content.state === "none" && (
+                <div className="box">
+                  <div className="empty">
+                    <h3>Files not published</h3>
+                    This repository’s history is onchain, but its files haven’t been shared on IPFS.
+                  </div>
+                </div>
+              )}
+              {content.state === "error" && (
+                <div className="verify warn">
+                  <span className="ico">!</span>
+                  <div>
+                    <strong>Couldn’t load the files</strong>
+                    <div className="muted">{content.message}</div>
+                  </div>
+                </div>
+              )}
+              {content.state === "ready" && (
+                <CodeBrowser key={content.head} store={content.store} head={content.head} repoName={repo.name} />
+              )}
+            </>
+          )}
+
           {tab === "commits" &&
             (grouped.length === 0 ? (
               <div className="box"><div className="empty"><h3>No commits yet</h3>Push with <code>forge push</code>.</div></div>
@@ -205,7 +288,7 @@ export default function RepoPage() {
                         <div className="commit" key={c.address}>
                           <div className="main">
                             <div className="title">
-                              Commit #{c.seq}{" "}
+                              {subject(hex) ?? `Commit #${c.seq}`}{" "}
                               {(tagsByCommit.get(hex) ?? []).map((t) => (
                                 <Badge key={t} kind="warn">🏷 {t}</Badge>
                               ))}

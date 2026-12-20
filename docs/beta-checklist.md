@@ -21,7 +21,9 @@ see `VERIFIED`, push their own repository, and read its code on the website.
 The object-to-CID index and the attestation files exist only on the author's
 computer, so configuring IPFS alone is not enough.
 
-- [ ] Design how the storage address is recorded onchain (needs approval)
+- [x] Design how the storage address is recorded onchain
+      ([ADR 0010](adr/0010-branch-manifest.md))
+- [ ] Approve the design
 - [ ] Upload files and attestations together
 - [ ] Record the storage address on Solana and upgrade the devnet program
 - [ ] Support Pinata authentication
@@ -30,10 +32,11 @@ computer, so configuring IPFS alone is not enough.
 
 ## 3. Website
 
-- [ ] Show commit messages
-- [ ] File browser and README view
-- [ ] Correct the cost per commit
-- [ ] Label the site "Beta, devnet, unaudited"
+- [x] Show commit messages (appear once a repository has published files)
+- [x] File browser and README view (same condition)
+- [x] Correct the cost per commit
+- [x] Label the site "Beta, devnet, unaudited"
+- [ ] Put these changes on the live site (copy to `arynothic/forge-web`)
 - [ ] Use a dedicated RPC key
 - [ ] Connect Vercel to `Anax-Labs/Forge`
 

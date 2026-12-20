@@ -79,7 +79,7 @@ export default function HomePage() {
         <div className="card" style={{ display: "grid", placeItems: "center", minHeight: 220 }}>
           <div style={{ textAlign: "center" }}>
             <SolanaLogo size={120} />
-            <p className="muted" style={{ marginTop: 16 }}>Each commit costs about 0.0022 SOL, almost all of it account rent.</p>
+            <p className="muted" style={{ marginTop: 16 }}>Each commit costs about 0.0011 SOL on devnet, almost all of it account rent.</p>
           </div>
         </div>
       </section>
