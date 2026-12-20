@@ -57,12 +57,13 @@ pub(crate) use instructions::delete_branch::__client_accounts_delete_branch;
 pub(crate) use instructions::initialize_repository::__client_accounts_initialize_repository;
 pub(crate) use instructions::merge::__client_accounts_merge;
 pub(crate) use instructions::reset_branch::__client_accounts_reset_branch;
+pub(crate) use instructions::set_branch_manifest::__client_accounts_set_branch_manifest;
 pub(crate) use instructions::transfer_repository::__client_accounts_transfer_repository;
 pub(crate) use instructions::update_branch::__client_accounts_update_branch;
 pub(crate) use instructions::update_permissions::__client_accounts_update_permissions;
 pub use instructions::{
     AnchorProgramSource, CreateBranch, CreateCommit, CreateTag, DeleteBranch, InitializeRepository,
-    Merge, ResetBranch, TransferRepository, UpdateBranch, UpdatePermissions,
+    Merge, ResetBranch, SetBranchManifest, TransferRepository, UpdateBranch, UpdatePermissions,
 };
 
 declare_id!("JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT");
@@ -158,6 +159,18 @@ pub mod forge_repository {
         expected_head_seq: u64,
     ) -> Result<()> {
         instructions::update_branch::handler(ctx, new_head, expected_head_seq)
+    }
+
+    /// Records where a branch's contents are stored (ADR 0010).
+    ///
+    /// # Errors
+    /// See [`instructions::set_branch_manifest::handler`] for validation failures.
+    pub fn set_branch_manifest(
+        ctx: Context<SetBranchManifest>,
+        manifest: [u8; 32],
+        expected_head_seq: u64,
+    ) -> Result<()> {
+        instructions::set_branch_manifest::handler(ctx, manifest, expected_head_seq)
     }
 
     /// Explicitly resets a branch to a non-descendant commit, emitting

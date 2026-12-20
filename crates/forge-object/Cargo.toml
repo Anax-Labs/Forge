@@ -3,7 +3,8 @@ name = "forge-object"
 version = "0.1.0"
 description = "Canonical Git-object, hashing, attestation and history-root engine for Forge"
 edition.workspace = true
-rust-version.workspace = true
+# Also compiled by the Solana toolchain, whose Rust is older than the workspace's.
+rust-version = "1.89.0"
 
 [dependencies]
 hex = "0.4"

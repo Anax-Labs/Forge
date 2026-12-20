@@ -117,7 +117,9 @@ mod tests {
         let transport = MockTransport::new(move |req| {
             if req.url.contains("/api/v0/add") {
                 let bytes = match req.body {
-                    HttpBody::Multipart { bytes, .. } | HttpBody::Raw(bytes) => bytes.to_vec(),
+                    HttpBody::Multipart { bytes, .. }
+                    | HttpBody::MultipartForm { bytes, .. }
+                    | HttpBody::Raw(bytes) => bytes.to_vec(),
                     HttpBody::Empty => Vec::new(),
                 };
                 store

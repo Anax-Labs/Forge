@@ -27,8 +27,9 @@ pub struct BranchAccount {
     pub bump: u8,
     /// Slot of the last update.
     pub updated_slot: u64,
-    /// Reserved headroom.
-    pub _reserved: [u8; 32],
+    /// SHA-256 of the branch manifest (ADR 0010); all zeros when none is
+    /// recorded. A location hint, never evidence. Uses formerly reserved bytes.
+    pub manifest: [u8; 32],
 }
 
 impl BranchAccount {
@@ -42,5 +43,5 @@ impl BranchAccount {
         + 1                     // protected
         + 1                     // bump
         + 8                     // updated_slot
-        + 32; // _reserved
+        + 32; // manifest
 }

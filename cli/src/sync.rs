@@ -119,6 +119,45 @@ fn ensure_attestation(
     Ok((hash, sig_bytes))
 }
 
+/// Whether the onchain manifest already describes `tip`. An unreachable or
+/// unreadable manifest counts as no, so the push publishes a fresh one.
+fn is_published(branch: &BranchAccount, tip: &Oid) -> bool {
+    branch.manifest != [0u8; 32]
+        && storage::fetch_manifest(&branch.manifest)
+            .is_ok_and(|manifest| manifest.head == tip.to_tagged_string())
+}
+
+/// Downloads the objects and attestations reachable from `tip` into `git`.
+///
+/// Uses this computer's storage when it has the commit, otherwise the files
+/// published for the branch (ADR 0010).
+fn fetch_contents(git: &GitRepo, branch: &BranchAccount, tip: &Oid) -> Result<()> {
+    let pins = storage::open_pins(&git.root)?;
+    let is_commit = |obj: &&forge_storage::GitObject| obj.object_type == ObjectType::Commit;
+    if pins.index.locators_for(tip).is_some() {
+        let source = storage::PinSource::new(&pins);
+        let graph = ObjectGraph::collect_reachable(&source, tip, HashAlgorithm::Sha256)?;
+        git.write_graph(&graph)?;
+        for obj in graph.objects().filter(is_commit) {
+            storage::import_sidecars(&git.root, &pins, &obj.oid)?;
+        }
+        return Ok(());
+    }
+    if branch.manifest == [0u8; 32] {
+        bail!(
+            "this repository's files have not been published, so only the author's \
+             computer can read them"
+        );
+    }
+    let remote = storage::fetch_remote(&branch.manifest, tip)?;
+    let graph = ObjectGraph::collect_reachable(&remote, tip, HashAlgorithm::Sha256)?;
+    git.write_graph(&graph)?;
+    for obj in graph.objects().filter(is_commit) {
+        remote.import_sidecars(&git.root, &obj.oid)?;
+    }
+    Ok(())
+}
+
 /// Upload missing objects, `create_commit` each, then `update_branch` (§13).
 pub fn push(remote: Option<String>, branch: Option<String>) -> Result<()> {
     let git = GitRepo::discover(&std::env::current_dir()?)?;
@@ -173,13 +212,14 @@ pub fn push(remote: Option<String>, branch: Option<String>) -> Result<()> {
             to_push.push(oid);
         }
     }
-    if to_push.is_empty() && branch_state.head_commit == oid32(&local_tip) {
+    let mut pins = storage::open_pins(&git.root)?;
+    let head_is_current = to_push.is_empty() && branch_state.head_commit == oid32(&local_tip);
+    if head_is_current && (!pins.public || is_published(&branch_state, &local_tip)) {
         println!("everything up-to-date");
         cache_refs(&git.root, &repo, &repo_state, &branch_name, &branch_state)?;
         return Ok(());
     }
 
-    let mut pins = storage::open_pins(&git.root)?;
     let graph = ObjectGraph::collect_reachable(&git, &local_tip, HashAlgorithm::Sha256)?;
     let locators = pins.upload(&graph, &local_tip)?;
     println!(
@@ -187,6 +227,35 @@ pub fn push(remote: Option<String>, branch: Option<String>) -> Result<()> {
         graph.len(),
         locators.len()
     );
+
+    // Everything is stored before any transaction, so a failed upload leaves the
+    // chain untouched.
+    for oid in &to_push {
+        let commit = git::load_commit(&git, oid)?;
+        ensure_attestation(&git.root, &repo.to_string(), &commit, &wallet)?;
+    }
+    let manifest = if pins.public {
+        let digest = pins.publish_manifest(&git.root, &graph, &local_tip, &locators[0].id)?;
+        println!("published files to IPFS");
+        Some(digest)
+    } else {
+        None
+    };
+
+    if let (true, Some(digest)) = (head_is_current, manifest) {
+        let ix = chain::set_branch_manifest_instruction(
+            &pid,
+            &wallet.pubkey(),
+            repo,
+            &padded_branch,
+            digest,
+            branch_state.head_seq,
+        );
+        let tx = chain.send(&wallet, &[ix])?;
+        println!("set_branch_manifest {branch_name}  tx {tx}");
+        cache_refs(&git.root, &repo, &repo_state, &branch_name, &branch_state)?;
+        return Ok(());
+    }
 
     for oid in &to_push {
         let commit = git::load_commit(&git, oid)?;
@@ -238,7 +307,19 @@ pub fn push(remote: Option<String>, branch: Option<String>) -> Result<()> {
         oid32(&local_tip),
         expected,
     );
-    let tx = match chain.send(&wallet, &[ed, ix]) {
+    let mut instructions = vec![ed, ix];
+    if let Some(digest) = manifest {
+        // Same transaction: the head and its manifest change together.
+        instructions.push(chain::set_branch_manifest_instruction(
+            &pid,
+            &wallet.pubkey(),
+            repo,
+            &padded_branch,
+            digest,
+            expected + 1,
+        ));
+    }
+    let tx = match chain.send(&wallet, &instructions) {
         Ok(s) => s,
         Err(err) => {
             if err.downcast_ref::<ChainError>().is_some()
@@ -303,18 +384,7 @@ pub fn clone(repo_s: String, dir: Option<String>) -> Result<()> {
     }
 
     let tip = oid_from_bytes32(&branch_state.head_commit)?;
-    let pins = storage::open_pins(&git.root)?;
-    let graph = ObjectGraph::collect_reachable(
-        &storage::PinSource::new(&pins),
-        &tip,
-        HashAlgorithm::Sha256,
-    )?;
-    git.write_graph(&graph)?;
-    for obj in graph.objects() {
-        if obj.object_type == ObjectType::Commit {
-            storage::import_sidecars(&git.root, &pins, &obj.oid)?;
-        }
-    }
+    fetch_contents(&git, &branch_state, &tip)?;
     git.checkout_branch(&branch_name, &tip)?;
     cache_refs(&git.root, &repo, &repo_state, &branch_name, &branch_state)?;
     println!(
@@ -350,18 +420,7 @@ pub fn pull(remote: Option<String>) -> Result<()> {
         return Ok(());
     }
     let tip = oid_from_bytes32(&branch_state.head_commit)?;
-    let pins = storage::open_pins(&git.root)?;
-    let graph = ObjectGraph::collect_reachable(
-        &storage::PinSource::new(&pins),
-        &tip,
-        HashAlgorithm::Sha256,
-    )?;
-    git.write_graph(&graph)?;
-    for obj in graph.objects() {
-        if obj.object_type == ObjectType::Commit {
-            storage::import_sidecars(&git.root, &pins, &obj.oid)?;
-        }
-    }
+    fetch_contents(&git, &branch_state, &tip)?;
     if let Some(local) = git.head_oid(HashAlgorithm::Sha256)? {
         if local == tip {
             println!("already up to date");

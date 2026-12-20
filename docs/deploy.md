@@ -14,7 +14,8 @@ of what was done and why, see [`deployment-log.md`](deployment-log.md).
 ## 1. Build
 
 ```bash
-anchor build     # target/deploy/forge_repository.so + target/idl/forge_repository.json
+cargo build-sbf --manifest-path programs/forge_repository/Cargo.toml
+# Not `anchor build`: Anchor 1.1.2 forces platform tools v1.52, which cannot build v3.
 ```
 
 ### Check the artifact before deploying
@@ -83,11 +84,19 @@ export FORGE_RPC="https://devnet.helius-rpc.com/?api-key=..."
 export FORGE_PROGRAM_ID="JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT"
 
 # Storage (optional; without these the CLI uses two local CAS directories).
-export FORGE_IPFS_API="http://127.0.0.1:5001"        # Kubo HTTP API
-export FORGE_IPFS_API_2="https://api.pinata.cloud"   # second pin
+export FORGE_PINATA_JWT="..."                        # publish files through Pinata
+export FORGE_IPFS_API="http://127.0.0.1:5001"        # or through a Kubo node
+export FORGE_IPFS_API_2="http://other-host:5001"     # second Kubo node (optional)
+export FORGE_IPFS_GATEWAYS="https://ipfs.io"         # gateways for reading (optional)
 export FORGE_ARWEAVE_URL="https://node2.irys.xyz"    # tag checkpoints (optional)
 export FORGE_STORAGE="/path/to/shared-cas"           # optional shared CAS root
 ```
+
+With `FORGE_PINATA_JWT` or `FORGE_IPFS_API` set, a push publishes the files
+publicly and records their location onchain
+([ADR 0010](adr/0010-branch-manifest.md)). This needs a program that has
+`set_branch_manifest`; against an older program the push fails at the branch update.
+Keep the JWT out of git. Reading and cloning need no key.
 
 The CLI signs with a **repo-local** wallet at `.forge/id.json` (created by
 `forge init`), not `~/.config/solana/id.json`. Fund it for pushes:
@@ -116,6 +125,7 @@ command `bun run build`, and environment:
 ```
 NEXT_PUBLIC_FORGE_RPC=https://devnet.helius-rpc.com/?api-key=...
 NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
+NEXT_PUBLIC_FORGE_IPFS_GATEWAYS=https://ipfs.io   # optional, comma separated
 ```
 
 **Self-host:**
@@ -124,7 +134,13 @@ NEXT_PUBLIC_FORGE_PROGRAM_ID=JhgsYcquoDAqBS7V49s3mmX5zx5vcVUhc9wkwUoFNUT
 cd web && bun install && bun run build && bun run start   # http://localhost:3000
 ```
 
-## 7. Optional indexer (`indexer/`)
+## 7. Release the CLI
+
+Pushing a tag such as `v0.1.0-beta.1` builds the CLI for Linux (x86_64) and macOS
+(Apple silicon) and creates a GitHub pre-release
+([`release.yml`](../.github/workflows/release.yml)).
+
+## 8. Optional indexer (`indexer/`)
 
 ```bash
 FORGE_RPC=... FORGE_PROGRAM_ID=... bun run src/index.ts   # writes .forge-index.json

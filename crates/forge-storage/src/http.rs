@@ -27,6 +27,17 @@ pub enum HttpBody<'a> {
         /// File bytes.
         bytes: &'a [u8],
     },
+    /// Multipart file field plus text fields (Pinata uploads).
+    MultipartForm {
+        /// Text fields as `(name, value)`.
+        fields: &'a [(&'static str, &'static str)],
+        /// File field name.
+        field: &'static str,
+        /// Filename sent to the server.
+        filename: &'static str,
+        /// File bytes.
+        bytes: &'a [u8],
+    },
 }
 
 /// Outgoing request.
@@ -69,7 +80,12 @@ pub struct ReqwestTransport {
 impl Default for ReqwestTransport {
     fn default() -> Self {
         Self {
-            client: reqwest::blocking::Client::new(),
+            // Bundles can be large, so allow longer than the 30 s default.
+            client: reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(300))
+                .connect_timeout(std::time::Duration::from_secs(15))
+                .build()
+                .expect("TLS backend"),
         }
     }
 }
@@ -95,6 +111,20 @@ impl HttpTransport for ReqwestTransport {
                     reqwest::blocking::multipart::Part::bytes(bytes.to_vec()).file_name(filename);
                 let form = reqwest::blocking::multipart::Form::new().part(field, part);
                 builder.multipart(form)
+            }
+            HttpBody::MultipartForm {
+                fields,
+                field,
+                filename,
+                bytes,
+            } => {
+                let mut form = reqwest::blocking::multipart::Form::new();
+                for (name, value) in fields {
+                    form = form.text(*name, *value);
+                }
+                let part =
+                    reqwest::blocking::multipart::Part::bytes(bytes.to_vec()).file_name(filename);
+                builder.multipart(form.part(field, part))
             }
         };
         let response = builder

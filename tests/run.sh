@@ -7,8 +7,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "==> anchor build"
-anchor build
+echo "==> cargo build-sbf"
+cargo build-sbf --manifest-path programs/forge_repository/Cargo.toml
 
 echo "==> cargo test --workspace"
 cargo test --workspace

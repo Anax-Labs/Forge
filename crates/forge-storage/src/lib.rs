@@ -24,9 +24,11 @@ pub mod hint;
 pub mod http;
 pub mod index;
 pub mod ipfs;
+pub mod manifest;
 pub mod memory;
 pub mod multi;
 pub mod object;
+pub mod pinata;
 
 pub use arweave::{ArweaveBundler, DEFAULT_CHUNK_BYTES};
 pub use backend::{fetch_verified, Locator, LocatorBackend, StorageBackend, StorageBackendKind};
@@ -39,9 +41,11 @@ pub use graph::{ObjectGraph, ObjectSource};
 pub use hint::hint_hash;
 pub use index::{cas_path, storage_index_path, StorageIndex};
 pub use ipfs::IpfsClient;
+pub use manifest::{AttestationFile, Manifest};
 pub use memory::MemoryBackend;
 pub use multi::MultiPin;
 pub use object::GitObject;
+pub use pinata::{GatewayClient, PinataClient};
 
 use forge_object::hash::Oid;
 

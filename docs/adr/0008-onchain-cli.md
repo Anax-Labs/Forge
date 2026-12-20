@@ -24,7 +24,7 @@ trailing `event_authority` + program accounts. PDA seeds reuse
 | Backend | Use |
 |---|---|
 | LiteSVM | In-process tests (`cli/tests/onchain_workflow.rs`) |
-| JSON-RPC (`FORGE_RPC`, default `http://127.0.0.1:8899`) | local validator / devnet |
+| JSON-RPC (`FORGE_RPC`, default public devnet since 2026-12-20) | devnet / local validator |
 
 Transactions are **legacy/v0**. One push is N `create_commit` txs plus one
 `update_branch` tx; each signed instruction is prepended with the Ed25519

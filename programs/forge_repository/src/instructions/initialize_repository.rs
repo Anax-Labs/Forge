@@ -132,7 +132,7 @@ pub fn handler(
         protected: 0,
         bump: ctx.bumps.default_branch_account,
         updated_slot: slot,
-        _reserved: [0u8; 32],
+        manifest: [0u8; 32],
     };
     let branch_seeds: &[&[u8]] = &[
         BRANCH_SEED,

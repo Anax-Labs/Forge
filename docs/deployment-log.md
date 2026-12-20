@@ -15,6 +15,18 @@ keypair contents, or private RPC keys here.
 | Explorer | Live on Vercel, <https://forge-web-wheat-beta.vercel.app>, built from `arynothic/forge-web` |
 | Toolchain used | Solana CLI 4.3.1, Anchor CLI 1.1.2, Rust 1.89.0 |
 
+## 2026-12-20: Cloning from other computers (not deployed)
+
+- Added `set_branch_manifest`, IPFS publishing, gateway cloning and Pinata support
+  ([ADR 0010](adr/0010-branch-manifest.md)). All 163 Rust tests pass, including a
+  clone that has none of the author's files. **Devnet still runs the old program.**
+- The new `.so` is 429,240 bytes, 8,016 more than the live one, so the upgrade may
+  need `solana program extend` first.
+- Anchor 1.1.2 forces platform tools v1.52, which cannot build SBPF v3. The docs, CI
+  and `tests/run.sh` use `cargo build-sbf`.
+- Running `anchor build` switched the active Solana CLI to 3.1.10. It was restored to
+  4.3.1, which `Anchor.toml` now pins.
+
 ## 2026-12-20: Tests run against the deployable build
 
 - Moved to Rust 1.99.1, LiteSVM 0.18.4 and Solana 4.3.2 crates; CI now uses
@@ -106,7 +118,7 @@ keypair contents, or private RPC keys here.
 - [x] Correct the explorer's "Live on Solana" and per-commit cost claims
       ([`benchmark.md`](benchmark.md)).
 - [ ] Copy the keypair backup to encrypted storage off the deploy machine.
-- [ ] Generate and publish the IDL (`anchor build` has not been run here).
+- [ ] Generate and publish the IDL. `anchor build` with Anchor 1.1.2 cannot build v3.
 - [x] Redeploy the explorer so it picks up the new program ID.
 - [ ] Connect Vercel to `Anax-Labs/Forge` with root directory `web`, then retire
       `arynothic/forge-web`. Until then, web changes must be copied there.

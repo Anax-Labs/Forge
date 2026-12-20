@@ -81,6 +81,23 @@ pub struct BranchUpdated {
     pub slot: u64,
 }
 
+/// Emitted when a branch's manifest digest is recorded (ADR 0010).
+#[event]
+pub struct BranchManifestSet {
+    /// Repository PDA.
+    pub repository: Pubkey,
+    /// Branch name (NUL-padded `[u8; 32]`).
+    pub name: [u8; 32],
+    /// SHA-256 of the manifest (all-zero when cleared).
+    pub manifest: [u8; 32],
+    /// `head_seq` the manifest was recorded against.
+    pub head_seq: u64,
+    /// Authority that recorded it.
+    pub actor: Pubkey,
+    /// Slot of the update.
+    pub slot: u64,
+}
+
 /// Emitted when a branch head is explicitly reset to a non-descendant (§7.3).
 ///
 /// History is never erased: the append-only repository `history_root` is

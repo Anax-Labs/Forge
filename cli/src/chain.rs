@@ -85,6 +85,8 @@ pub struct BranchAccount {
     pub head_commit: [u8; 32],
     /// CAS token.
     pub head_seq: u64,
+    /// Manifest digest (ADR 0010); zero when none is recorded.
+    pub manifest: [u8; 32],
 }
 
 /// Onchain commit snapshot.
@@ -186,6 +188,9 @@ impl Clone for Inner {
     }
 }
 
+/// RPC used when `FORGE_RPC` is unset. Forge is deployed on devnet only.
+pub const DEFAULT_RPC: &str = "https://api.devnet.solana.com";
+
 impl Chain {
     /// Program id this client talks to.
     #[must_use]
@@ -227,7 +232,7 @@ impl Chain {
         })
     }
 
-    /// JSON-RPC backend (`FORGE_RPC`, default localhost).
+    /// JSON-RPC backend.
     #[must_use]
     pub fn rpc(url: &str) -> Self {
         Self {
@@ -238,12 +243,12 @@ impl Chain {
         }
     }
 
-    /// Default client: `FORGE_RPC` if set, else LiteSVM is **not** implied.
+    /// Default client: `FORGE_RPC` if set, else public devnet.
     ///
     /// # Errors
     /// Never; RPC construction is lazy.
     pub fn from_env() -> Result<Self> {
-        let url = std::env::var("FORGE_RPC").unwrap_or_else(|_| "http://127.0.0.1:8899".into());
+        let url = std::env::var("FORGE_RPC").unwrap_or_else(|_| DEFAULT_RPC.into());
         Ok(Self::rpc(&url))
     }
 
@@ -640,6 +645,31 @@ pub fn update_branch_instruction(
     }
 }
 
+/// `set_branch_manifest` (ADR 0010).
+pub fn set_branch_manifest_instruction(
+    pid: &Address,
+    authority: &Address,
+    repo: Address,
+    branch_name: &[u8; 32],
+    manifest: [u8; 32],
+    expected_seq: u64,
+) -> Instruction {
+    let mut data = ix_discriminator("set_branch_manifest").to_vec();
+    data.extend_from_slice(&manifest);
+    data.extend_from_slice(&expected_seq.to_le_bytes());
+    Instruction {
+        program_id: *pid,
+        accounts: vec![
+            AccountMeta::new(*authority, true),
+            AccountMeta::new_readonly(repo, false),
+            AccountMeta::new(branch_pda(pid, &repo, branch_name), false),
+            AccountMeta::new_readonly(event_authority(pid), false),
+            AccountMeta::new_readonly(*pid, false),
+        ],
+        data,
+    }
+}
+
 /// `create_tag` (signed; prepend an Ed25519 verify over the tag message).
 pub fn create_tag_instruction(
     pid: &Address,
@@ -784,6 +814,15 @@ fn parse_branch(data: &[u8]) -> Result<BranchAccount> {
         name: take32(&mut s)?,
         head_commit: take32(&mut s)?,
         head_seq: take_u64(&mut s)?,
+        manifest: {
+            // authority, permissions_mode, protected, bump, updated_slot
+            take32(&mut s)?;
+            for _ in 0..3 {
+                take_u8(&mut s)?;
+            }
+            take_u64(&mut s)?;
+            take32(&mut s)?
+        },
     })
 }
 

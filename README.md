@@ -54,8 +54,8 @@ cargo test --workspace
 # Lint
 cargo clippy --workspace --all-targets -- -W clippy::all -W clippy::pedantic
 
-# Build the onchain program + IDL
-anchor build
+# Build the onchain program
+cargo build-sbf --manifest-path programs/forge_repository/Cargo.toml
 
 # Full local test run (anchor build + cargo test + e2e placeholder)
 bash tests/run.sh

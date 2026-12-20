@@ -12,7 +12,7 @@ use anchor_lang::prelude::Pubkey;
 use anchor_lang::{AccountDeserialize, AccountSerialize, AnchorDeserialize, Discriminator};
 use forge_object::{branch, HashAlgorithm, Oid};
 use forge_repository::constants::{BRANCH_SEED, COMMIT_SEED, REPO_SEED};
-use forge_repository::events::{BranchDeleted, BranchReset, BranchUpdated};
+use forge_repository::events::{BranchDeleted, BranchManifestSet, BranchReset, BranchUpdated};
 use forge_repository::state::{BranchAccount, CommitAccount, RepositoryAccount};
 use litesvm::LiteSVM;
 use solana_account::Account;
@@ -521,9 +521,91 @@ fn reset_pair(
     [ed, ix]
 }
 
+fn set_manifest_instruction(
+    pid: &Address,
+    authority: &Address,
+    repo: Address,
+    branch: Address,
+    manifest: [u8; 32],
+    expected_seq: u64,
+) -> Instruction {
+    let mut data = disc("set_branch_manifest").to_vec();
+    data.extend_from_slice(&manifest);
+    data.extend_from_slice(&expected_seq.to_le_bytes());
+    Instruction {
+        program_id: *pid,
+        accounts: vec![
+            AccountMeta::new(*authority, true),
+            AccountMeta::new_readonly(repo, false),
+            AccountMeta::new(branch, false),
+            AccountMeta::new_readonly(event_authority(pid), false),
+            AccountMeta::new_readonly(*pid, false),
+        ],
+        data,
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
+
+#[test]
+fn manifest_is_recorded_with_the_branch_update() {
+    let Some((mut svm, pid, owner)) = setup() else {
+        return;
+    };
+    let repo = init_repo(&mut svm, &pid, &owner);
+    let main = branch_address(&pid, &repo, &name("main"));
+    assert_eq!(
+        branch_state(&svm, &pid, &repo, &name("main")).manifest,
+        [0u8; 32]
+    );
+    let c1 = [0xC1u8; 32];
+    let template = owner.pubkey();
+    let c1_addr = install_commit(&mut svm, &pid, &template, repo, c1, 0, [0u8; 32], [0u8; 32]);
+    let [ed, update] = update_pair(&pid, &owner, repo, name("main"), c1, 0, c1_addr);
+    let set = set_manifest_instruction(&pid, &owner.pubkey(), repo, main, [7; 32], 1);
+    let meta = send(&mut svm, &owner, &[ed, update, set]).expect("update with manifest");
+    let events: Vec<BranchManifestSet> = decode_events(&meta);
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].manifest, [7; 32]);
+
+    let branch = branch_state(&svm, &pid, &repo, &name("main"));
+    assert_eq!(branch.head_commit, c1);
+    assert_eq!(branch.head_seq, 1);
+    assert_eq!(branch.manifest, [7; 32]);
+}
+
+#[test]
+fn manifest_rejects_stale_unauthorized_and_foreign_branches() {
+    let Some((mut svm, pid, owner)) = setup() else {
+        return;
+    };
+    let repo = init_repo(&mut svm, &pid, &owner);
+    let main = branch_address(&pid, &repo, &name("main"));
+
+    let stale = set_manifest_instruction(&pid, &owner.pubkey(), repo, main, [7; 32], 5);
+    let failed = send(&mut svm, &owner, &[stale]).expect_err("stale");
+    assert_custom(6015, &failed.err); // StaleBranchHead
+
+    let stranger = Keypair::new();
+    svm.airdrop(&stranger.pubkey(), 10_000_000_000)
+        .expect("airdrop");
+    let denied = set_manifest_instruction(&pid, &stranger.pubkey(), repo, main, [7; 32], 0);
+    let failed = send(&mut svm, &stranger, &[denied]).expect_err("unauthorized");
+    assert_custom(6001, &failed.err); // Unauthorized
+
+    // The stranger owns their own repository, but not this branch.
+    let own = init_repo(&mut svm, &pid, &stranger);
+    let foreign = set_manifest_instruction(&pid, &stranger.pubkey(), own, main, [7; 32], 0);
+    let failed = send(&mut svm, &stranger, &[foreign]).expect_err("foreign branch");
+    assert_custom(6004, &failed.err); // InvalidPda
+
+    assert_eq!(
+        branch_state(&svm, &pid, &repo, &name("main")).manifest,
+        [0u8; 32]
+    );
+}
 
 #[test]
 fn update_branch_first_set_and_fast_forward() {

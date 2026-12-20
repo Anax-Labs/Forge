@@ -59,8 +59,10 @@ jobs:
         run: |
           solana --version
           anchor --version
-      - name: Anchor build
-        run: anchor build
+      - name: Build the program
+        # Not `anchor build`: Anchor 1.1.2 forces platform tools v1.52, which
+        # cannot produce the SBPF v3 that devnet requires.
+        run: cargo build-sbf --manifest-path programs/forge_repository/Cargo.toml
       - name: Test (LiteSVM program tests against built artifact)
         # Uses target/deploy/forge_repository.so from the step above. A missing
         # program is a failure here, not a skip.

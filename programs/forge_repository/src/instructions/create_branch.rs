@@ -89,7 +89,7 @@ pub fn handler(ctx: Context<CreateBranch>, name: [u8; 32], from_commit: [u8; 32]
         protected: 0,
         bump: ctx.bumps.branch,
         updated_slot: slot,
-        _reserved: [0u8; 32],
+        manifest: [0u8; 32],
     };
     let seeds: &[&[u8]] = &[
         BRANCH_SEED,

@@ -20,10 +20,7 @@ cd Forge
 cargo build -p forge
 export PATH="$PWD/target/debug:$PATH"
 
-# 2. Point it at devnet (the default is a local validator)
-export FORGE_RPC=https://api.devnet.solana.com
-
-# 3. Create a project outside the Forge folder
+# 2. Create a project outside the Forge folder
 cd ..
 forge init my-project --name my-project
 cd my-project
@@ -36,10 +33,10 @@ identity and owns the repository: back it up and never share it.
 Without it the name is `forge`. Choose it before the first push.
 
 ```bash
-# 4. Fund the project wallet (0.1 SOL is plenty to start)
+# 3. Fund the project wallet (0.1 SOL is plenty to start)
 solana-keygen pubkey .forge/id.json     # paste into https://faucet.solana.com, devnet
 
-# 5. Commit and push
+# 4. Commit and push
 echo "# My project" > README.md
 forge add .                             # or name files and folders
 forge commit -m "Initial commit"
@@ -49,6 +46,8 @@ forge verify                            # prints VERIFIED
 
 The push prints the repository address. View it at
 `https://forge-web-wheat-beta.vercel.app/repo/<address>`.
+
+The CLI uses Solana devnet. Set `FORGE_RPC` to use another RPC server.
 
 Creating a repository with two commits cost about 0.0039 SOL on devnet.
 
@@ -64,7 +63,8 @@ Creating a repository with two commits cost about 0.0039 SOL on devnet.
 
 ## Current limits
 
-- **Cloning works only where the files are stored.** File contents stay on the
-  author's computer until IPFS storage is configured. On that computer, use
+- **Cloning works only where the files are stored.** Publishing files to IPFS is
+  built ([ADR 0010](adr/0010-branch-manifest.md)) but needs a program upgrade that
+  is not on devnet yet. Until then, clone on the author's computer with
   `FORGE_STORAGE=/path/to/my-project/.forge forge clone <address> <folder>`.
 - **Commits are public and permanent on devnet** as hashes and wallet addresses.
